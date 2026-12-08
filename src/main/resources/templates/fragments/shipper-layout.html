@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${title} + ' - YUMORUS Shipper'">YUMORUS Shipper</title>
+    <link rel="icon" type="image/png" th:href="@{/images/yumorus-logo-transparent.png}" />
+    <link rel="stylesheet" th:href="@{/lib/bootstrap/dist/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/lib/font-awesome/css/all.min.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <style>
+        body { background-color: #f8f9fa; }
+        .shipper-navbar { background: #14171a; }
+        .shipper-brand { color: #d4af37; font-weight: 700; letter-spacing: 0.5px; }
+    </style>
+</head>
+<body>
+    <nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark shipper-navbar shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/shipper}">
+                <img th:src="@{/images/yumorus-logo-transparent.png}" alt="YUMORUS" style="height: 32px;" />
+                <span class="shipper-brand">YUMORUS SHIPPER</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#shipperNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="shipperNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/shipper/orders}"><i class="fas fa-truck-fast me-1"></i> Đơn cần giao</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/shipper/history}"><i class="fas fa-clock-rotate-left me-1"></i> Lịch sử giao hàng</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-warning small" sec:authentication="name">Shipper</span>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-light btn-sm">Đăng xuất</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <footer th:fragment="footer" class="text-center text-muted py-4 mt-5 border-top">
+        <small>YUMORUS Delivery Portal &mdash; Phân hệ Giao hàng (Shipper)</small>
+        <script th:src="@{/lib/jquery/dist/jquery.min.js}"></script>
+        <script th:src="@{/lib/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    </footer>
+</body>
+</html>
