@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle ?: 'Trang chủ'})}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: header}"></div>
+
+    <main class="container py-5">
+        <section class="text-center py-5">
+            <span class="badge bg-dark text-warning mb-3 px-3 py-2">YUMORUS SPRING BOOT</span>
+            <h1 class="display-5 fw-bold mb-3">Wear The Mystery</h1>
+            <p class="lead text-muted mx-auto" style="max-width: 680px;">
+                Khung sườn dự án Spring Boot + Thymeleaf + SQL Server đã sẵn sàng.
+                Các thành viên có thể bắt đầu phát triển từng module theo phân công trong <code>README.md</code>.
+            </p>
+            <div class="mt-4 d-flex justify-content-center gap-3">
+                <a th:href="@{/products}" class="btn btn-dark rounded-pill px-4 py-2">Khám phá sản phẩm</a>
+                <a th:href="@{/categories}" class="btn btn-outline-dark rounded-pill px-4 py-2">Danh mục</a>
+            </div>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

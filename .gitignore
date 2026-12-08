@@ -1,0 +1,51 @@
+# ==========================================
+# Maven & Java
+# ==========================================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+
+# ==========================================
+# IDEs & OS
+# ==========================================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Sensitive Configuration Files (Local Only)
+# ==========================================
+application-secret.properties
+application-local.properties
+application-secret.yml
+application-local.yml
+.env
+.env.*
+
+# ==========================================
+# Legacy C# / .NET Artifacts (Safety Guard)
+# ==========================================
+*.sln
+*.csproj
+*.cs
+*.cshtml
+*.bak
+*.sql
+bin/
+obj/
+.vs/
+appsettings.json
+appsettings.*.json

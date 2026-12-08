@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" width="100%" height="100%">
+  <defs>
+    <linearGradient id="goldLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3E7C4"/>
+      <stop offset="35%" stop-color="#DFBA73"/>
+      <stop offset="70%" stop-color="#C5A059"/>
+      <stop offset="100%" stop-color="#9E7D3B"/>
+    </linearGradient>
+    <linearGradient id="goldDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFBA73"/>
+      <stop offset="50%" stop-color="#B89758"/>
+      <stop offset="100%" stop-color="#806328"/>
+    </linearGradient>
+    <linearGradient id="goldText" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C5A059"/>
+      <stop offset="25%" stop-color="#F0DFB0"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="75%" stop-color="#F5E8C8"/>
+      <stop offset="100%" stop-color="#B38E46"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Y Icon -->
+  <g transform="translate(15, 10) scale(0.9)">
+    <!-- Left outer wing -->
+    <path d="M 12 12 L 26 12 L 26 48 L 50 68 L 50 102 L 36 86 L 36 54 L 12 34 Z" fill="url(#goldDark)"/>
+    <!-- Left inner facet -->
+    <path d="M 28 22 L 48 38 L 50 38 L 50 68 L 38 58 L 28 22 Z" fill="url(#goldLight)"/>
+    <!-- Right outer wing -->
+    <path d="M 98 12 L 84 12 L 84 48 L 60 68 L 60 102 L 74 86 L 74 54 L 98 34 Z" fill="url(#goldLight)"/>
+    <!-- Right inner facet -->
+    <path d="M 82 22 L 62 38 L 60 38 L 60 68 L 72 58 L 82 22 Z" fill="url(#goldDark)"/>
+    <!-- Center stem left -->
+    <path d="M 50 68 L 53 68 L 53 105 L 50 102 Z" fill="url(#goldDark)"/>
+    <!-- Center stem right -->
+    <path d="M 57 68 L 60 68 L 60 102 L 57 105 Z" fill="url(#goldLight)"/>
+  </g>
+  
+  <!-- Brand Name: YUMORUS -->
+  <text x="125" y="66" font-family="'Playfair Display', 'Cinzel', 'Times New Roman', serif" font-size="44" font-weight="700" letter-spacing="10" fill="url(#goldText)">YUMORUS</text>
+  
+  <!-- Tagline: WEAR THE MYSTERY -->
+  <text x="128" y="92" font-family="'Plus Jakarta Sans', 'Montserrat', sans-serif" font-size="11.5" font-weight="600" letter-spacing="6.5" fill="#C5A059" opacity="0.95">WEAR THE MYSTERY</text>
+</svg>
