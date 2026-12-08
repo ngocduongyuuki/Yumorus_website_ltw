@@ -100,11 +100,10 @@ Truy cập trình duyệt tại: `http://localhost:8080`
 
 | STT | Vai trò | Họ và tên | Module phụ trách chính | Nhánh Git mẫu |
 | :-: | :--- | :--- | :--- | :--- |
-| 1 | **Nhóm trưởng** | `[Điền tên Nhóm trưởng]` | Khung kiến trúc, `SecurityConfig`, Auth/OTP, Entity lõi, Review & Merge PR | `feat/auth-security` |
-| 2 | **Thành viên 1** | `[Điền tên Thành viên 1]` | Quản lý Danh mục (`Category`), Sản phẩm (`Product`), Tìm kiếm & Lọc | `feat/product-catalog` |
-| 3 | **Thành viên 2** | `[Điền tên Thành viên 2]` | Giỏ hàng (`Cart`), Yêu thích (`Wishlist`), Đánh giá sản phẩm (`Review`) | `feat/cart-wishlist-review` |
-| 4 | **Thành viên 3** | `[Điền tên Thành viên 3]` | Thanh toán (`Checkout`), Đơn hàng (`Order`), Phí ship & VietQR | `feat/checkout-orders` |
-| 5 | **Thành viên 4** | `[Điền tên Thành viên 4]` | Trang quản trị (`Admin` Dashboard, CRUD Admin) & Trợ lý AI Advisor | `feat/admin-ai-advisor` |
+| 1 | **Nhóm trưởng** | `[Dương Thị Như Ngọc]` | Khung kiến trúc, `SecurityConfig`, Auth/OTP, Entity lõi, Review & Merge PR | `feat/auth-security` |
+| 2 | **Thành viên 1** | `[Huỳnh Trương Tuyết Như]` | Quản lý Danh mục (`Category`), Sản phẩm (`Product`), Tìm kiếm & Lọc | `feat/product-catalog` |
+| 3 | **Thành viên 2** | `[Nguyễn Hoàng Phương Như]` | Giỏ hàng (`Cart`), Yêu thích (`Wishlist`), Đánh giá sản phẩm (`Review`) | `feat/cart-wishlist-review` |
+| 4 | **Thành viên 3** | `[Tạ Thuỳ Phương Vy]` | Thanh toán (`Checkout`), Đơn hàng (`Order`), Phí ship & VietQR | `feat/checkout-orders` |
 
 ---
 
