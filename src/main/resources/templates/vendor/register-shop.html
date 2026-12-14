@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng ký mở shop')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="container py-5" style="max-width: 760px">
+    <div class="text-center mb-4">
+        <i class="fas fa-store fa-3x text-warning mb-2"></i>
+        <h2 class="fw-bold">Trở thành người bán trên YUMORUS</h2>
+        <p class="text-muted">Mở shop miễn phí, quản lý sản phẩm, đơn hàng, voucher và theo dõi doanh thu.
+            Tài khoản của bạn vẫn giữ đầy đủ quyền mua sắm.</p>
+    </div>
+    <div th:replace="~{fragments/account :: alerts}"></div>
+    <div class="card border-0 shadow-sm"><div class="card-body p-4">
+        <form th:action="@{/vendor/register}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+            <div class="mb-3"><label class="form-label fw-semibold small">Tên shop</label>
+                <input class="form-control" th:field="*{name}" th:errorclass="is-invalid" placeholder="VD: Hương Phố Perfume" />
+                <div class="invalid-feedback" th:errors="*{name}"></div></div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><label class="form-label fw-semibold small">Số điện thoại shop</label>
+                    <input class="form-control" th:field="*{phone}" th:errorclass="is-invalid" />
+                    <div class="invalid-feedback" th:errors="*{phone}"></div></div>
+                <div class="col-md-6"><label class="form-label fw-semibold small">Logo (tùy chọn)</label>
+                    <input type="file" name="logo" accept="image/*" class="form-control" /></div>
+            </div>
+            <div class="mb-3"><label class="form-label fw-semibold small">Địa chỉ lấy hàng</label>
+                <input class="form-control" th:field="*{address}" th:errorclass="is-invalid" />
+                <div class="invalid-feedback" th:errors="*{address}"></div></div>
+            <div class="mb-4"><label class="form-label fw-semibold small">Giới thiệu shop</label>
+                <textarea class="form-control" rows="4" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+                <div class="invalid-feedback" th:errors="*{description}"></div></div>
+            <button class="btn btn-dark rounded-pill px-4 w-100 py-2">Mở shop ngay</button>
+        </form>
+    </div></div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

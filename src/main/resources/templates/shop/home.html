@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${shop.name})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<section class="position-relative" style="height:220px;background:#1a1d21">
+    <img th:if="${shop.bannerUrl}" th:src="${shop.bannerUrl}" class="w-100 h-100" style="object-fit:cover;opacity:.75" alt="banner" />
+    <div class="container position-absolute bottom-0 start-0 end-0 pb-3 d-flex align-items-end gap-3">
+        <img th:src="${shop.logoUrl != null} ? ${shop.logoUrl} : @{/images/yumorus-logo-transparent.png}"
+             style="width:96px;height:96px;object-fit:cover;border-radius:50%;border:3px solid #d4af37;background:#333" alt="logo" />
+        <div class="text-white">
+            <h2 class="mb-0 fw-bold" th:text="${shop.name}"></h2>
+            <div class="small"><i class="fas fa-location-dot me-1"></i><span th:text="${shop.address}"></span>
+                <span class="mx-2">|</span><i class="fas fa-box me-1"></i><span th:text="${#lists.size(products)} + ' sản phẩm'"></span></div>
+        </div>
+    </div>
+</section>
+<main class="container py-4">
+    <p th:if="${shop.description}" class="text-muted" th:text="${shop.description}"></p>
+    <h5 class="fw-semibold mb-3">Sản phẩm của shop</h5>
+    <p th:if="${#lists.isEmpty(products)}" class="text-muted">Shop chưa có sản phẩm.</p>
+    <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-3" th:each="p : ${products}">
+            <a th:href="@{/products/{id}(id=${p.id})}" class="card h-100 border-0 shadow-sm text-decoration-none text-dark">
+                <img th:src="${p.imageLocation != null} ? ${p.imageLocation} : @{/images/yumorus-logo-transparent.png}"
+                     class="card-img-top bg-light" style="aspect-ratio:1;object-fit:cover" alt="" />
+                <div class="card-body">
+                    <div class="small fw-semibold text-truncate" th:text="${p.name}"></div>
+                    <div class="text-danger fw-bold" th:text="${#numbers.formatDecimal(p.priceAfterDiscount, 1, 'POINT', 0, 'COMMA')} + 'đ'"></div>
+                    <small th:if="${p.hasDiscount()}" class="text-muted text-decoration-line-through"
+                           th:text="${#numbers.formatDecimal(p.price, 1, 'POINT', 0, 'COMMA')} + 'đ'"></small>
+                    <span th:if="${p.outOfStock}" class="badge bg-secondary">Hết hàng</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- Menu ben trai cua trang tai khoan -->
+<div th:fragment="menu(active)" class="list-group shadow-sm">
+    <a th:href="@{/profile}" class="list-group-item list-group-item-action" th:classappend="${active == 'profile'} ? 'active bg-dark border-dark'">
+        <i class="fas fa-user me-2"></i>Hồ sơ cá nhân</a>
+    <a th:href="@{/profile/addresses}" class="list-group-item list-group-item-action" th:classappend="${active == 'addresses'} ? 'active bg-dark border-dark'">
+        <i class="fas fa-location-dot me-2"></i>Địa chỉ nhận hàng</a>
+    <a th:href="@{/myorders}" class="list-group-item list-group-item-action"><i class="fas fa-box me-2"></i>Đơn hàng của tôi</a>
+    <a sec:authorize="hasRole('VENDOR')" th:href="@{/vendor}" class="list-group-item list-group-item-action text-warning-emphasis">
+        <i class="fas fa-store me-2"></i>Kênh người bán</a>
+    <a sec:authorize="hasRole('USER') and !hasRole('VENDOR')" th:href="@{/vendor/register}" class="list-group-item list-group-item-action">
+        <i class="fas fa-store me-2"></i>Đăng ký mở shop</a>
+</div>
+
+<div th:fragment="alerts">
+    <div th:if="${success}" class="alert alert-success py-2"><i class="fas fa-circle-check me-1"></i><span th:text="${success}"></span></div>
+    <div th:if="${error}" class="alert alert-danger py-2"><i class="fas fa-circle-exclamation me-1"></i><span th:text="${error}"></span></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/vendor-layout :: head('Đơn hàng')}"></head>
+<body>
+<div class="d-flex">
+    <div th:replace="~{fragments/vendor-layout :: sidebar('orders')}"></div>
+    <div class="flex-grow-1">
+        <header th:replace="~{fragments/vendor-layout :: topbar('Quản lý đơn hàng')}"></header>
+        <main class="p-4">
+            <div th:replace="~{fragments/vendor-layout :: alerts}"></div>
+            <ul class="nav nav-pills flex-wrap gap-1 mb-3">
+                <li class="nav-item"><a class="nav-link" th:classappend="${currentStatus == null} ? 'active bg-dark' : 'text-dark'" th:href="@{/vendor/orders}">Tất cả</a></li>
+                <li class="nav-item" th:each="s : ${statuses}">
+                    <a class="nav-link" th:classappend="${currentStatus == s} ? 'active bg-dark' : 'text-dark'" th:href="@{/vendor/orders(status=${s})}">
+                        <span th:text="${s.label}"></span> <span class="badge bg-secondary bg-opacity-50" th:text="${counts.get(s)}">0</span></a>
+                </li>
+            </ul>
+            <div class="card stat-card"><div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th class="ps-3">Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th>
+                        <th class="text-end">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th class="pe-3"></th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(orders)}"><td colspan="7" class="text-center text-muted py-5">Không có đơn hàng.</td></tr>
+                    <tr th:each="o : ${orders}">
+                        <td class="ps-3 fw-semibold" th:text="'#' + ${o.id}"></td>
+                        <td><div th:text="${o.lastName} + ' ' + ${o.firstName}"></div><small class="text-muted" th:text="${o.phone}"></small></td>
+                        <td th:text="${#temporals.format(o.dateOrdered, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(o.totalCost, 1, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                        <td th:text="${o.paymentMethod}"></td>
+                        <td><span class="badge" th:classappend="'status-' + ${o.orderStatus}" th:text="${o.orderStatus.label}"></span></td>
+                        <td class="pe-3 text-end"><a th:href="@{/vendor/orders/{id}(id=${o.id})}" class="btn btn-sm btn-outline-dark">Chi tiết</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div></div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/vendor-layout :: scripts}"></div>
+</body>
+</html>

@@ -71,6 +71,10 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                     <li><h6 class="dropdown-header small" sec:authentication="name">email</h6></li>
+                                    <li><a class="dropdown-item" th:href="@{/profile}"><i class="fas fa-user me-2"></i>Hồ sơ cá nhân</a></li>
+                                    <li><a class="dropdown-item" th:href="@{/profile/addresses}"><i class="fas fa-location-dot me-2"></i>Địa chỉ nhận hàng</a></li>
+                                    <li sec:authorize="hasRole('VENDOR')"><a class="dropdown-item" th:href="@{/vendor}"><i class="fas fa-store me-2"></i>Kênh người bán</a></li>
+                                    <li sec:authorize="hasRole('USER') and !hasRole('VENDOR')"><a class="dropdown-item" th:href="@{/vendor/register}"><i class="fas fa-store me-2"></i>Đăng ký mở shop</a></li>
                                     <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:href="@{/admin}"><i class="fas fa-gauge me-2"></i>Trang quản trị</a></li>
                                     <li sec:authorize="hasRole('SHIPPER')"><a class="dropdown-item" th:href="@{/shipper}"><i class="fas fa-truck me-2"></i>Trang giao hàng</a></li>
                                     <li><hr class="dropdown-divider" /></li>
@@ -97,6 +101,7 @@
         <script th:src="@{/lib/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
         <script th:src="@{/js/site.js}"></script>
+        <script sec:authorize="isAuthenticated()" th:src="@{/js/notifications.js}"></script>
     </footer>
 </body>
 </html>

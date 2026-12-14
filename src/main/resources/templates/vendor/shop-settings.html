@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/vendor-layout :: head('Trang chủ Shop')}"></head>
+<body>
+<div class="d-flex">
+    <div th:replace="~{fragments/vendor-layout :: sidebar('shop')}"></div>
+    <div class="flex-grow-1">
+        <header th:replace="~{fragments/vendor-layout :: topbar('Quản lý trang chủ Shop')}"></header>
+        <main class="p-4">
+            <div th:replace="~{fragments/vendor-layout :: alerts}"></div>
+            <div class="card stat-card"><div class="card-body p-4">
+                <div class="mb-4 rounded overflow-hidden position-relative" style="height:160px;background:#1a1d21">
+                    <img th:if="${shop.bannerUrl}" th:src="${shop.bannerUrl}" class="w-100 h-100" style="object-fit:cover" alt="banner" />
+                    <div class="position-absolute bottom-0 start-0 p-3 d-flex align-items-center gap-3">
+                        <img th:src="${shop.logoUrl != null} ? ${shop.logoUrl} : @{/images/yumorus-logo-transparent.png}"
+                             style="width:72px;height:72px;object-fit:cover;border-radius:50%;border:3px solid #d4af37;background:#333" alt="logo" />
+                        <h4 class="text-white mb-0" th:text="${shop.name}"></h4>
+                    </div>
+                </div>
+                <form th:action="@{/vendor/shop}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Tên shop</label>
+                            <input class="form-control" th:field="*{name}" th:errorclass="is-invalid" />
+                            <div class="invalid-feedback" th:errors="*{name}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Số điện thoại</label>
+                            <input class="form-control" th:field="*{phone}" th:errorclass="is-invalid" />
+                            <div class="invalid-feedback" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Địa chỉ lấy hàng</label>
+                            <input class="form-control" th:field="*{address}" th:errorclass="is-invalid" />
+                            <div class="invalid-feedback" th:errors="*{address}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Giới thiệu shop</label>
+                            <textarea class="form-control" rows="4" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+                            <div class="invalid-feedback" th:errors="*{description}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Logo mới (tùy chọn)</label>
+                            <input type="file" name="logo" accept="image/*" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Ảnh bìa mới (tùy chọn)</label>
+                            <input type="file" name="banner" accept="image/*" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button class="btn btn-dark"><i class="fas fa-save me-1"></i> Lưu thay đổi</button>
+                        <a th:href="@{/shops/{id}(id=${shop.id})}" target="_blank" class="btn btn-outline-secondary">Xem trang shop</a>
+                    </div>
+                </form>
+            </div></div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/vendor-layout :: scripts}"></div>
+</body>
+</html>

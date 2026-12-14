@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Địa chỉ nhận hàng')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><div th:replace="~{fragments/account :: menu('addresses')}"></div></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/account :: alerts}"></div>
+            <div class="row g-4">
+                <div class="col-xl-7">
+                    <h5 class="fw-semibold mb-3">Sổ địa chỉ <small class="text-muted fw-normal" th:text="'(' + ${#lists.size(addresses)} + '/' + ${maxAddresses} + ')'"></small></h5>
+                    <p th:if="${#lists.isEmpty(addresses)}" class="text-muted">Bạn chưa lưu địa chỉ nào.</p>
+                    <div th:each="a : ${addresses}" class="card border-0 shadow-sm mb-3" th:classappend="${a.defaultAddress} ? 'border-start border-warning border-4'">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <span class="fw-semibold" th:text="${a.receiverName}"></span>
+                                    <span class="text-muted">| <span th:text="${a.phone}"></span></span>
+                                    <span th:if="${a.defaultAddress}" class="badge bg-warning text-dark ms-1">Mặc định</span>
+                                </div>
+                                <a th:href="@{/profile/addresses/{id}/edit(id=${a.id})}" class="small">Sửa</a>
+                            </div>
+                            <div class="small text-muted mt-1" th:text="${a.fullAddress}"></div>
+                            <div class="mt-2 d-flex gap-2">
+                                <form th:unless="${a.defaultAddress}" th:action="@{/profile/addresses/{id}/default(id=${a.id})}" method="post">
+                                    <button class="btn btn-sm btn-outline-dark">Đặt làm mặc định</button></form>
+                                <form th:action="@{/profile/addresses/{id}/delete(id=${a.id})}" method="post" onsubmit="return confirm('Xóa địa chỉ này?')">
+                                    <button class="btn btn-sm btn-outline-danger">Xóa</button></form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-5">
+                    <div class="card border-0 shadow-sm"><div class="card-body p-4">
+                        <h5 class="fw-semibold mb-3" th:text="${addressForm.id == null} ? 'Thêm địa chỉ mới' : 'Sửa địa chỉ'"></h5>
+                        <form th:action="@{/profile/addresses}" th:object="${addressForm}" method="post" novalidate>
+                            <input type="hidden" th:field="*{id}" />
+                            <div class="mb-2"><label class="form-label small fw-semibold">Tên người nhận</label>
+                                <input class="form-control" th:field="*{receiverName}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{receiverName}"></div></div>
+                            <div class="mb-2"><label class="form-label small fw-semibold">Số điện thoại</label>
+                                <input class="form-control" th:field="*{phone}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{phone}"></div></div>
+                            <div class="mb-2"><label class="form-label small fw-semibold">Tỉnh / Thành phố</label>
+                                <input class="form-control" th:field="*{province}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{province}"></div></div>
+                            <div class="row g-2 mb-2">
+                                <div class="col"><label class="form-label small fw-semibold">Quận / Huyện</label>
+                                    <input class="form-control" th:field="*{district}" th:errorclass="is-invalid" />
+                                    <div class="invalid-feedback" th:errors="*{district}"></div></div>
+                                <div class="col"><label class="form-label small fw-semibold">Phường / Xã</label>
+                                    <input class="form-control" th:field="*{ward}" th:errorclass="is-invalid" />
+                                    <div class="invalid-feedback" th:errors="*{ward}"></div></div>
+                            </div>
+                            <div class="mb-3"><label class="form-label small fw-semibold">Số nhà, tên đường</label>
+                                <input class="form-control" th:field="*{detailAddress}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{detailAddress}"></div></div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" th:field="*{defaultAddress}" id="def" />
+                                <label class="form-check-label small" for="def">Đặt làm địa chỉ mặc định</label>
+                            </div>
+                            <button class="btn btn-dark rounded-pill px-4" th:text="${addressForm.id == null} ? 'Thêm địa chỉ' : 'Lưu địa chỉ'"></button>
+                            <a th:if="${addressForm.id != null}" th:href="@{/profile/addresses}" class="btn btn-link">Hủy</a>
+                        </form>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
