@@ -85,7 +85,18 @@ spring.mail.host=smtp.gmail.com
 spring.mail.port=587
 spring.mail.username=YOUR_EMAIL@gmail.com
 spring.mail.password=YOUR_EMAIL_APP_PASSWORD
+
+# JWT (tùy chọn khi chạy local; BẮT BUỘC khi deploy - tạo bằng: openssl rand -base64 64)
+jwt.secret=YOUR_BASE64_SECRET_AT_LEAST_256_BIT
+
+# (Tùy chọn) Tài khoản ADMIN tự tạo khi khởi động - tiện test phân quyền
+app.admin.email=admin@yumorus.local
+app.admin.password=Admin@123
 ```
+
+> **Bảo mật (JWT + OTP):** REST API `/api/**` xác thực bằng header `Authorization: Bearer <accessToken>` (đăng nhập qua `POST /api/auth/login`).
+> Role (`entity/Role`): `USER` (mặc định khi đăng ký), `VENDOR` (kế thừa quyền `USER`), `ADMIN`, `SHIPPER` — phân quyền bằng `@PreAuthorize("hasRole('VENDOR')")`.
+> Tính năng này thêm bảng `otp_tokens`, `refresh_tokens`, `revoked_tokens` và cột `users.password_changed_at`.
 
 ### Bước 3: Build & Chạy ứng dụng
 ```bash

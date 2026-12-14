@@ -61,6 +61,26 @@
                             <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-outline-dark rounded-pill px-3 py-2">
                                 Đăng nhập
                             </a>
+                            <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="btn btn-dark rounded-pill px-3 py-2 d-none d-lg-inline-block">
+                                Đăng ký
+                            </a>
+                            <div sec:authorize="isAuthenticated()" class="dropdown">
+                                <button class="btn btn-outline-dark rounded-pill px-3 py-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle me-1"></i>
+                                    <span th:text="${#authentication.principal.fullName ?: #authentication.name}">Tài khoản</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                    <li><h6 class="dropdown-header small" sec:authentication="name">email</h6></li>
+                                    <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:href="@{/admin}"><i class="fas fa-gauge me-2"></i>Trang quản trị</a></li>
+                                    <li sec:authorize="hasRole('SHIPPER')"><a class="dropdown-item" th:href="@{/shipper}"><i class="fas fa-truck me-2"></i>Trang giao hàng</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form th:action="@{/logout}" method="post" class="m-0">
+                                            <button type="submit" class="dropdown-item text-danger"><i class="fas fa-right-from-bracket me-2"></i>Đăng xuất</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng ký')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<style th:replace="~{fragments/auth :: style}"></style>
+
+<main class="container py-5 auth-wrap">
+    <div class="card auth-card">
+        <div class="card-body">
+            <h2 class="auth-title text-center mb-1">Tạo tài khoản</h2>
+            <p class="text-center text-muted small mb-4">Mã xác thực OTP sẽ được gửi tới email của bạn</p>
+
+            <div th:replace="~{fragments/auth :: alerts}"></div>
+
+            <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Họ và tên</label>
+                    <input type="text" class="form-control" th:field="*{fullName}" th:errorclass="is-invalid" />
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email</label>
+                    <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" />
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Số điện thoại <span class="text-muted fw-normal">(không bắt buộc)</span></label>
+                    <input type="text" class="form-control" th:field="*{phone}" th:errorclass="is-invalid" />
+                    <div class="invalid-feedback" th:errors="*{phone}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Mật khẩu</label>
+                    <input type="password" class="form-control" th:field="*{password}" th:errorclass="is-invalid" />
+                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                    <div class="form-text">Tối thiểu 8 ký tự, gồm cả chữ và số.</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Nhập lại mật khẩu</label>
+                    <input type="password" class="form-control" th:field="*{confirmPassword}" th:errorclass="is-invalid" />
+                    <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                </div>
+                <button type="submit" class="btn btn-auth w-100">Đăng ký</button>
+            </form>
+            <p class="text-center small mt-4 mb-0">Đã có tài khoản?
+                <a th:href="@{/login}" class="fw-semibold text-decoration-none">Đăng nhập</a></p>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
