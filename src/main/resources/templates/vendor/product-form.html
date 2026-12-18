@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/vendor-layout :: head('Sản phẩm')}"></head>
+<body>
+<div class="d-flex">
+    <div th:replace="~{fragments/vendor-layout :: sidebar('products')}"></div>
+    <div class="flex-grow-1">
+        <header th:replace="~{fragments/vendor-layout :: topbar(${form.id == null} ? 'Thêm sản phẩm' : 'Sửa sản phẩm')}"></header>
+        <main class="p-4">
+            <div th:replace="~{fragments/vendor-layout :: alerts}"></div>
+            <div th:if="${#lists.isEmpty(categories)}" class="alert alert-warning">Hệ thống chưa có danh mục nào. Vui lòng liên hệ Admin tạo danh mục trước.</div>
+            <form th:action="@{/vendor/products/save}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+                <input type="hidden" th:field="*{id}" />
+                <input type="hidden" th:field="*{imageLocation}" />
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="card stat-card"><div class="card-body p-4 row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Tên sản phẩm</label>
+                                <input class="form-control" th:field="*{name}" th:errorclass="is-invalid" placeholder="VD: Dior Sauvage EDP 100ml" />
+                                <div class="invalid-feedback" th:errors="*{name}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Danh mục</label>
+                                <select class="form-select" th:field="*{categoryId}" th:errorclass="is-invalid">
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{categoryId}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Mã SKU</label>
+                                <input class="form-control" th:field="*{sku}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{sku}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Giá bán (đ)</label>
+                                <input type="number" step="1000" min="0" class="form-control" th:field="*{price}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{price}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Giảm giá (%)</label>
+                                <input type="number" min="0" max="90" class="form-control" th:field="*{discount}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{discount}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Số lượng tồn kho</label>
+                                <input type="number" min="0" class="form-control" th:field="*{quantity}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{quantity}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Mô tả</label>
+                                <textarea class="form-control" rows="6" th:field="*{description}"></textarea>
+                            </div>
+                        </div></div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card stat-card"><div class="card-body p-4">
+                            <label class="form-label fw-semibold small">Ảnh sản phẩm (upload lên Cloudinary)</label>
+                            <img id="preview" th:src="*{imageLocation != null} ? *{imageLocation} : @{/images/yumorus-logo-transparent.png}"
+                                 class="w-100 rounded mb-3 bg-light" style="aspect-ratio:1;object-fit:cover" alt="preview" />
+                            <input type="file" name="image" accept="image/*" class="form-control"
+                                   onchange="if(this.files[0]) document.getElementById('preview').src = URL.createObjectURL(this.files[0])" />
+                            <div class="form-text">JPG, PNG, WEBP tối đa 5MB.</div>
+                        </div></div>
+                        <div class="d-grid gap-2 mt-3">
+                            <button class="btn btn-dark"><i class="fas fa-save me-1"></i> Lưu sản phẩm</button>
+                            <a th:href="@{/vendor/products}" class="btn btn-outline-secondary">Hủy</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/vendor-layout :: scripts}"></div>
+</body>
+</html>

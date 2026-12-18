@@ -48,6 +48,10 @@ public class User {
     @Builder.Default
     private boolean enabled = false;
 
+    /** Moc doi mat khau gan nhat: moi JWT phat hanh truoc moc nay deu bi tu choi (Security). */
+    @Column(name = "password_changed_at")
+    private LocalDateTime passwordChangedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

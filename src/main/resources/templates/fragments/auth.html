@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Style dung chung cho cac trang xac thuc -->
+<style th:fragment="style">
+    .auth-wrap { min-height: 70vh; display: flex; align-items: center; }
+    .auth-card { max-width: 460px; width: 100%; margin: auto; border: 0; border-radius: 1rem;
+                 box-shadow: 0 10px 40px rgba(0,0,0,.08); }
+    .auth-card .card-body { padding: 2.5rem; }
+    .auth-title { font-family: 'Playfair Display', serif; font-weight: 700; }
+    .otp-input { letter-spacing: 12px; font-size: 1.75rem; text-align: center; font-weight: 700; }
+    .btn-auth { background: #111; color: #d4af37; border-radius: 50rem; padding: .7rem; font-weight: 600; }
+    .btn-auth:hover { background: #000; color: #f1cf5b; }
+</style>
+
+<!-- Thong bao success / error (flash attribute hoac model) -->
+<div th:fragment="alerts">
+    <div th:if="${success}" class="alert alert-success py-2 small"><i class="fas fa-circle-check me-1"></i><span th:text="${success}"></span></div>
+    <div th:if="${error}" class="alert alert-danger py-2 small"><i class="fas fa-circle-exclamation me-1"></i><span th:text="${error}"></span></div>
+</div>
+</body>
+</html>

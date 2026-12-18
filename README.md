@@ -85,7 +85,18 @@ spring.mail.host=smtp.gmail.com
 spring.mail.port=587
 spring.mail.username=YOUR_EMAIL@gmail.com
 spring.mail.password=YOUR_EMAIL_APP_PASSWORD
+
+# JWT (tùy chọn khi chạy local; BẮT BUỘC khi deploy - tạo bằng: openssl rand -base64 64)
+jwt.secret=YOUR_BASE64_SECRET_AT_LEAST_256_BIT
+
+# (Tùy chọn) Tài khoản ADMIN tự tạo khi khởi động - tiện test phân quyền
+app.admin.email=admin@yumorus.local
+app.admin.password=Admin@123
 ```
+
+> **Bảo mật (JWT + OTP):** REST API `/api/**` xác thực bằng header `Authorization: Bearer <accessToken>` (đăng nhập qua `POST /api/auth/login`).
+> Role (`entity/Role`): `USER` (mặc định khi đăng ký), `VENDOR` (kế thừa quyền `USER`), `ADMIN`, `SHIPPER` — phân quyền bằng `@PreAuthorize("hasRole('VENDOR')")`.
+> Tính năng này thêm bảng `otp_tokens`, `refresh_tokens`, `revoked_tokens` và cột `users.password_changed_at`.
 
 ### Bước 3: Build & Chạy ứng dụng
 ```bash
@@ -93,6 +104,35 @@ mvn clean compile
 mvn spring-boot:run
 ```
 Truy cập trình duyệt tại: `http://localhost:8080`
+
+---
+
+## 4.1. Bảo mật, Profile & Phân hệ Vendor (Phương Như)
+
+**Tài khoản & bảo mật**
+- Trang web: `/login`, `/register` → `/verify-otp` (OTP 6 số qua email, hết hạn 5 phút), `/forgot-password` → `/reset-password`.
+- REST API (JWT): `POST /api/auth/{register|verify-otp|resend-otp|login|refresh-token|logout|forgot-password|reset-password}`, `GET /api/auth/me`.
+- Role (`entity/Role`): `USER`, `VENDOR` (kế thừa toàn bộ quyền `USER`), `ADMIN`, `SHIPPER`. Đăng nhập web xong tự chuyển: ADMIN → `/admin`, VENDOR → `/vendor`, SHIPPER → `/shipper`.
+- Lấy user đang đăng nhập trong controller: `@AuthenticationPrincipal UserPrincipal me` → `me.getId()`, `me.getEmail()`, `me.getRole()`.
+
+**Profile** (`/profile`): sửa họ tên/SĐT, đổi mật khẩu; `/profile/addresses`: nhiều địa chỉ nhận hàng (tối đa 10, 1 địa chỉ mặc định).
+
+**Vendor** (`/vendor/**`): USER bấm "Đăng ký mở shop" (`/vendor/register`) → thành VENDOR ngay. Gồm: tổng quan & thống kê doanh thu (chỉ tính đơn `DELIVERED`), trang chủ shop (logo/banner Cloudinary, trang công khai `/shops/{id}`), sản phẩm (upload ảnh Cloudinary), đơn hàng 7 trạng thái (shop được *Xác nhận* hoặc *Hủy* kèm lý do, hủy thì hoàn kho), voucher.
+
+**WebSocket** `/ws/notifications`: thông báo realtime (toast) cho user đang online — đơn đổi trạng thái → báo khách; đơn mới → báo chủ shop.
+
+**Dành cho các module khác**
+| Cần làm | Gọi |
+| :--- | :--- |
+| Checkout: mỗi đơn thuộc 1 shop | gán `order.setShop(product.getShop())` (tách đơn theo shop) |
+| Checkout: báo chủ shop có đơn mới | `notificationService.notifyNewOrder(order)` |
+| Checkout: áp voucher của shop | `voucherService.calculateDiscount(shopId, code, subtotal)` rồi `voucherService.markUsed(shopId, code)` |
+| Checkout: địa chỉ mặc định của khách | `addressService.getDefault(userId)` |
+| Shipper: báo khách khi đổi trạng thái | `notificationService.sendToUser(userId, "ORDER_STATUS", title, message, "/myorders")` |
+
+**Dữ liệu mẫu (chỉ máy local):** thêm `app.demo-data.enabled=true` vào `application-secret.properties` → tự tạo danh mục, `vendor@yumorus.local / Vendor@123` (có shop, sản phẩm, đơn 7 trạng thái trong 6 tháng) và `customer@yumorus.local / Customer@123`.
+
+**Thay đổi Entity chung:** `User.passwordChangedAt`, `Product.shop`, `Order.shop`; bảng mới `addresses`, `shops`, `vouchers`, `otp_tokens`, `refresh_tokens`, `revoked_tokens`. Bật `hibernate.use_nationalized_character_data` để lưu tiếng Việt dạng NVARCHAR.
 
 ---
 

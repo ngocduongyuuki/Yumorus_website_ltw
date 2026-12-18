@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/vendor-layout :: head('Chi tiết đơn hàng')}"></head>
+<body>
+<div class="d-flex">
+    <div th:replace="~{fragments/vendor-layout :: sidebar('orders')}"></div>
+    <div class="flex-grow-1">
+        <header th:replace="~{fragments/vendor-layout :: topbar('Đơn hàng #' + ${order.id})}"></header>
+        <main class="p-4">
+            <div th:replace="~{fragments/vendor-layout :: alerts}"></div>
+            <a th:href="@{/vendor/orders}" class="small text-decoration-none"><i class="fas fa-arrow-left me-1"></i>Danh sách đơn hàng</a>
+
+            <!-- Tien trinh 7 trang thai -->
+            <div class="card stat-card my-3"><div class="card-body">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <th:block th:each="s, i : ${statuses}">
+                        <span class="badge px-3 py-2" th:classappend="${order.orderStatus == s} ? 'status-' + ${s} : 'bg-light text-muted border'" th:text="${s.label}"></span>
+                        <i th:unless="${i.last}" class="fas fa-chevron-right text-muted small"></i>
+                    </th:block>
+                </div>
+                <div th:if="${order.cancelReason}" class="alert alert-secondary mt-3 mb-0 py-2 small">
+                    <strong>Lý do hủy:</strong> <span th:text="${order.cancelReason}"></span></div>
+            </div></div>
+
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <div class="card stat-card"><div class="card-body p-0">
+                        <table class="table mb-0">
+                            <thead class="table-light"><tr><th class="ps-3">Sản phẩm</th><th class="text-center">SL</th><th class="text-end">Đơn giá</th><th class="text-end pe-3">Thành tiền</th></tr></thead>
+                            <tbody><tr th:each="d : ${order.orderDetails}">
+                                <td class="ps-3"><div class="d-flex align-items-center gap-2">
+                                    <img th:src="${d.product.imageLocation != null} ? ${d.product.imageLocation} : @{/images/yumorus-logo-transparent.png}" class="product-thumb" alt="" />
+                                    <span th:text="${d.product.name}"></span></div></td>
+                                <td class="text-center" th:text="${d.quantity}"></td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(d.unitPrice, 1, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                                <td class="text-end pe-3" th:text="${#numbers.formatDecimal(d.subtotal, 1, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                            </tr></tbody>
+                            <tfoot>
+                                <tr><td colspan="3" class="text-end">Phí vận chuyển</td><td class="text-end pe-3" th:text="${#numbers.formatDecimal(order.shippingFee, 1, 'POINT', 0, 'COMMA')} + 'đ'"></td></tr>
+                                <tr><td colspan="3" class="text-end fw-bold">Tổng cộng</td><td class="text-end pe-3 fw-bold" th:text="${#numbers.formatDecimal(order.totalCost, 1, 'POINT', 0, 'COMMA')} + 'đ'"></td></tr>
+                            </tfoot>
+                        </table>
+                    </div></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card stat-card mb-3"><div class="card-body small">
+                        <h6 class="fw-semibold">Người nhận</h6>
+                        <div th:text="${order.lastName} + ' ' + ${order.firstName}" class="fw-semibold"></div>
+                        <div th:text="${order.phone}"></div><div th:text="${order.email}"></div>
+                        <div class="mt-2" th:text="${order.address} + ', ' + ${order.province}"></div>
+                        <hr />
+                        <div>Ngày đặt: <span th:text="${#temporals.format(order.dateOrdered, 'dd/MM/yyyy HH:mm')}"></span></div>
+                        <div>Thanh toán: <span th:text="${order.paymentMethod}"></span></div>
+                    </div></div>
+
+                    <div class="card stat-card"><div class="card-body">
+                        <h6 class="fw-semibold">Xử lý đơn</h6>
+                        <p th:if="${#lists.isEmpty(actions)}" class="small text-muted mb-0">
+                            Đơn ở trạng thái này do Shipper / hệ thống cập nhật tiếp, shop không cần thao tác.</p>
+                        <th:block th:each="a : ${actions}">
+                            <form th:if="${a.name() == 'CONFIRMED'}" th:action="@{/vendor/orders/{id}/status(id=${order.id})}" method="post" class="mb-2">
+                                <input type="hidden" name="status" value="CONFIRMED" />
+                                <button class="btn btn-success w-100"><i class="fas fa-check me-1"></i> Xác nhận đơn</button>
+                            </form>
+                            <form th:if="${a.name() == 'CANCELLED'}" th:action="@{/vendor/orders/{id}/status(id=${order.id})}" method="post"
+                                  onsubmit="return confirm('Hủy đơn hàng này? Số lượng sản phẩm sẽ được hoàn lại kho.')">
+                                <input type="hidden" name="status" value="CANCELLED" />
+                                <input name="cancelReason" class="form-control form-control-sm mb-2" placeholder="Lý do hủy (bắt buộc)" required maxlength="255" />
+                                <button class="btn btn-outline-danger w-100"><i class="fas fa-xmark me-1"></i> Hủy đơn</button>
+                            </form>
+                        </th:block>
+                    </div></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/vendor-layout :: scripts}"></div>
+</body>
+</html>

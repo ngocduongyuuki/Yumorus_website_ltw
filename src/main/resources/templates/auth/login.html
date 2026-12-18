@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng nhập')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<style th:replace="~{fragments/auth :: style}"></style>
+
+<main class="container py-5 auth-wrap">
+    <div class="card auth-card">
+        <div class="card-body">
+            <h2 class="auth-title text-center mb-1">Đăng nhập</h2>
+            <p class="text-center text-muted small mb-4">Chào mừng bạn quay lại YUMORUS</p>
+
+            <div th:replace="~{fragments/auth :: alerts}"></div>
+            <div th:if="${param.error}" class="alert alert-danger py-2 small">Email hoặc mật khẩu không đúng.</div>
+            <div th:if="${param.logout}" class="alert alert-info py-2 small">Bạn đã đăng xuất.</div>
+
+            <form th:action="@{/login}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="email">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" required autofocus placeholder="ban@gmail.com" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold" for="password">Mật khẩu</label>
+                    <input type="password" class="form-control" id="password" name="password" required />
+                </div>
+                <div class="text-end mb-3">
+                    <a th:href="@{/forgot-password}" class="small text-decoration-none">Quên mật khẩu?</a>
+                </div>
+                <button type="submit" class="btn btn-auth w-100">Đăng nhập</button>
+            </form>
+            <p class="text-center small mt-4 mb-0">Chưa có tài khoản?
+                <a th:href="@{/register}" class="fw-semibold text-decoration-none">Đăng ký ngay</a></p>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

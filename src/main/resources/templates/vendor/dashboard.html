@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/vendor-layout :: head('Tổng quan')}"></head>
+<body>
+<div class="d-flex">
+    <div th:replace="~{fragments/vendor-layout :: sidebar('dashboard')}"></div>
+    <div class="flex-grow-1">
+        <header th:replace="~{fragments/vendor-layout :: topbar('Tổng quan & Thống kê doanh thu')}"></header>
+        <main class="p-4">
+            <div th:replace="~{fragments/vendor-layout :: alerts}"></div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-warning bg-opacity-25 text-warning"><i class="fas fa-sack-dollar"></i></div>
+                    <div><div class="small text-muted">Doanh thu (đơn đã giao)</div>
+                        <div class="fs-5 fw-bold" th:text="${#numbers.formatDecimal(stats.totalRevenue, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div></div>
+                </div></div></div>
+                <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary bg-opacity-25 text-primary"><i class="fas fa-box"></i></div>
+                    <div><div class="small text-muted">Tổng đơn hàng</div><div class="fs-5 fw-bold" th:text="${stats.totalOrders}">0</div></div>
+                </div></div></div>
+                <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-success bg-opacity-25 text-success"><i class="fas fa-circle-check"></i></div>
+                    <div><div class="small text-muted">Giao thành công</div><div class="fs-5 fw-bold" th:text="${stats.deliveredOrders}">0</div></div>
+                </div></div></div>
+                <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-info bg-opacity-25 text-info"><i class="fas fa-spray-can-sparkles"></i></div>
+                    <div><div class="small text-muted">Sản phẩm</div><div class="fs-5 fw-bold" th:text="${stats.productCount}">0</div></div>
+                </div></div></div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <div class="card stat-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-semibold mb-0">Doanh thu theo tháng</h6>
+                            <div class="btn-group btn-group-sm">
+                                <a th:href="@{/vendor(months=6)}" class="btn" th:classappend="${months == 6} ? 'btn-dark' : 'btn-outline-dark'">6 tháng</a>
+                                <a th:href="@{/vendor(months=12)}" class="btn" th:classappend="${months == 12} ? 'btn-dark' : 'btn-outline-dark'">12 tháng</a>
+                            </div>
+                        </div>
+                        <div class="bar-track">
+                            <div th:each="m : ${stats.monthly}" class="flex-fill text-center d-flex flex-column justify-content-end h-100"
+                                 th:title="${m.label} + ': ' + ${#numbers.formatDecimal(m.revenue, 1, 'POINT', 0, 'COMMA')} + 'đ (' + ${m.orders} + ' đơn)'">
+                                <div class="small fw-semibold mb-1" style="font-size:.7rem"
+                                     th:text="${m.revenue.signum() > 0} ? ${#numbers.formatDecimal(m.revenue.movePointLeft(6), 1, 'POINT', 1, 'COMMA')} + 'tr' : ''"></div>
+                                <div class="bar" th:style="'height:' + ${m.percent} + '%'"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-2 border-top pt-2">
+                            <div th:each="m : ${stats.monthly}" class="flex-fill text-center small text-muted" style="font-size:.7rem" th:text="${m.label}"></div>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card stat-card h-100"><div class="card-body">
+                        <h6 class="fw-semibold mb-3">Đơn hàng theo trạng thái</h6>
+                        <a th:each="s : ${statuses}" th:href="@{/vendor/orders(status=${s})}"
+                           class="d-flex justify-content-between align-items-center py-2 border-bottom text-decoration-none text-dark">
+                            <span><span class="badge me-2" th:classappend="'status-' + ${s}">&nbsp;</span><span th:text="${s.label}"></span></span>
+                            <span class="fw-semibold" th:text="${stats.statusCounts.get(s)}">0</span>
+                        </a>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="card stat-card mt-3"><div class="card-body">
+                <h6 class="fw-semibold mb-3">Top sản phẩm bán chạy</h6>
+                <p th:if="${#lists.isEmpty(stats.topProducts)}" class="text-muted small mb-0">Chưa có đơn hàng giao thành công.</p>
+                <table th:unless="${#lists.isEmpty(stats.topProducts)}" class="table table-sm mb-0">
+                    <thead><tr><th>#</th><th>Sản phẩm</th><th class="text-end">Đã bán</th><th class="text-end">Doanh thu</th></tr></thead>
+                    <tbody><tr th:each="p, i : ${stats.topProducts}">
+                        <td th:text="${i.count}"></td><td th:text="${p.name}"></td>
+                        <td class="text-end" th:text="${p.quantity}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(p.revenue, 1, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                    </tr></tbody>
+                </table>
+            </div></div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/vendor-layout :: scripts}"></div>
+</body>
+</html>

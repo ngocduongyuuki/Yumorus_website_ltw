@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hồ sơ cá nhân')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><div th:replace="~{fragments/account :: menu('profile')}"></div></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/account :: alerts}"></div>
+            <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="rounded-circle bg-dark text-warning d-flex align-items-center justify-content-center fs-3 fw-bold" style="width:64px;height:64px"
+                         th:text="${#strings.substring(user.fullName ?: user.email, 0, 1).toUpperCase()}">A</div>
+                    <div>
+                        <h4 class="mb-0" th:text="${user.fullName}">Họ tên</h4>
+                        <div class="text-muted small" th:text="${user.email}"></div>
+                        <span class="badge bg-dark text-warning" th:text="${user.role}"></span>
+                        <span class="badge" th:classappend="${user.vip} ? 'bg-warning text-dark' : 'bg-secondary'" th:text="${user.vip} ? 'VIP' : ${user.tier}"></span>
+                    </div>
+                </div>
+                <ul class="nav nav-tabs mb-3">
+                    <li class="nav-item"><button class="nav-link" th:classappend="${activeTab == 'info'} ? 'active'" data-bs-toggle="tab" data-bs-target="#tab-info" type="button">Thông tin cá nhân</button></li>
+                    <li class="nav-item"><button class="nav-link" th:classappend="${activeTab == 'password'} ? 'active'" data-bs-toggle="tab" data-bs-target="#tab-password" type="button">Đổi mật khẩu</button></li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade" th:classappend="${activeTab == 'info'} ? 'show active'" id="tab-info">
+                        <form th:action="@{/profile}" th:object="${profileForm}" method="post" novalidate style="max-width:520px">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Email (không thể thay đổi)</label>
+                                <input class="form-control" th:value="${user.email}" disabled />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Họ và tên</label>
+                                <input class="form-control" th:field="*{fullName}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Số điện thoại</label>
+                                <input class="form-control" th:field="*{phone}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{phone}"></div>
+                            </div>
+                            <button class="btn btn-dark rounded-pill px-4">Lưu thay đổi</button>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" th:classappend="${activeTab == 'password'} ? 'show active'" id="tab-password">
+                        <form th:action="@{/profile/password}" th:object="${passwordForm}" method="post" novalidate style="max-width:520px">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
+                                <input type="password" class="form-control" th:field="*{currentPassword}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{currentPassword}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Mật khẩu mới</label>
+                                <input type="password" class="form-control" th:field="*{newPassword}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{newPassword}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Nhập lại mật khẩu mới</label>
+                                <input type="password" class="form-control" th:field="*{confirmPassword}" th:errorclass="is-invalid" />
+                                <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                            </div>
+                            <button class="btn btn-dark rounded-pill px-4">Đổi mật khẩu</button>
+                            <a th:href="@{/forgot-password}" class="small ms-3">Quên mật khẩu?</a>
+                        </form>
+                    </div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

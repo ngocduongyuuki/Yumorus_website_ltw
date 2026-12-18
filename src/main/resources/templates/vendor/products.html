@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/vendor-layout :: head('Sản phẩm')}"></head>
+<body>
+<div class="d-flex">
+    <div th:replace="~{fragments/vendor-layout :: sidebar('products')}"></div>
+    <div class="flex-grow-1">
+        <header th:replace="~{fragments/vendor-layout :: topbar('Quản lý sản phẩm')}"></header>
+        <main class="p-4">
+            <div th:replace="~{fragments/vendor-layout :: alerts}"></div>
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <form class="d-flex gap-2" method="get" th:action="@{/vendor/products}">
+                    <input class="form-control" name="q" th:value="${q}" placeholder="Tìm theo tên sản phẩm..." />
+                    <button class="btn btn-outline-dark"><i class="fas fa-search"></i></button>
+                </form>
+                <a th:href="@{/vendor/products/new}" class="btn btn-dark"><i class="fas fa-plus me-1"></i> Thêm sản phẩm</a>
+            </div>
+            <div class="card stat-card"><div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th class="ps-3">Sản phẩm</th><th>Danh mục</th><th class="text-end">Giá</th>
+                        <th class="text-center">Giảm</th><th class="text-center">Tồn kho</th><th class="text-end pe-3">Thao tác</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(products)}"><td colspan="6" class="text-center text-muted py-5">
+                        Chưa có sản phẩm nào. <a th:href="@{/vendor/products/new}">Thêm sản phẩm đầu tiên</a></td></tr>
+                    <tr th:each="p : ${products}">
+                        <td class="ps-3"><div class="d-flex align-items-center gap-2">
+                            <img th:src="${p.imageLocation != null} ? ${p.imageLocation} : @{/images/yumorus-logo-transparent.png}" class="product-thumb" alt="" />
+                            <div><div class="fw-semibold" th:text="${p.name}"></div><small class="text-muted" th:text="${p.sku}"></small></div></div></td>
+                        <td th:text="${p.category.name}"></td>
+                        <td class="text-end"><div th:text="${#numbers.formatDecimal(p.priceAfterDiscount, 1, 'POINT', 0, 'COMMA')} + 'đ'" class="fw-semibold"></div>
+                            <small th:if="${p.hasDiscount()}" class="text-muted text-decoration-line-through"
+                                   th:text="${#numbers.formatDecimal(p.price, 1, 'POINT', 0, 'COMMA')} + 'đ'"></small></td>
+                        <td class="text-center"><span th:if="${p.hasDiscount()}" class="badge bg-danger" th:text="'-' + ${p.discount} + '%'"></span></td>
+                        <td class="text-center"><span th:if="${p.outOfStock}" class="badge bg-secondary">Hết hàng</span>
+                            <span th:unless="${p.outOfStock}" th:text="${p.quantity}"></span></td>
+                        <td class="text-end pe-3">
+                            <a th:href="@{/vendor/products/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline-primary"><i class="fas fa-pen"></i></a>
+                            <form th:action="@{/vendor/products/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa sản phẩm này?')">
+                                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div></div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/vendor-layout :: scripts}"></div>
+</body>
+</html>
