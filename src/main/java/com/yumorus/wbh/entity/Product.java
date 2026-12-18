@@ -27,6 +27,11 @@ public class Product {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    /** Shop (Vendor) ban san pham; null = san pham cua he thong/Admin. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shop_id")
+    private Shop shop;
+
     @Column(name = "description", columnDefinition = "NVARCHAR(MAX)")
     private String description;
 

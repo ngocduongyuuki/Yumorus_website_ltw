@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/vendor-layout :: head('Voucher')}"></head>
+<body>
+<div class="d-flex">
+    <div th:replace="~{fragments/vendor-layout :: sidebar('vouchers')}"></div>
+    <div class="flex-grow-1">
+        <header th:replace="~{fragments/vendor-layout :: topbar('Khuyến mãi / Voucher của Shop')}"></header>
+        <main class="p-4">
+            <div th:replace="~{fragments/vendor-layout :: alerts}"></div>
+            <div class="text-end mb-3"><a th:href="@{/vendor/vouchers/new}" class="btn btn-dark"><i class="fas fa-plus me-1"></i> Tạo voucher</a></div>
+            <div class="card stat-card"><div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th class="ps-3">Mã</th><th>Mức giảm</th><th>Đơn tối thiểu</th><th>Đã dùng</th>
+                        <th>Thời gian</th><th>Trạng thái</th><th class="text-end pe-3">Thao tác</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(vouchers)}"><td colspan="7" class="text-center text-muted py-5">Chưa có voucher nào.</td></tr>
+                    <tr th:each="v : ${vouchers}">
+                        <td class="ps-3"><span class="badge bg-dark text-warning fs-6" th:text="${v.code}"></span>
+                            <div class="small text-muted" th:text="${v.description}"></div></td>
+                        <td><span th:if="${v.discountType.name() == 'PERCENT'}" th:text="${v.discountValue} + '%'"></span>
+                            <span th:unless="${v.discountType.name() == 'PERCENT'}" th:text="${#numbers.formatDecimal(v.discountValue, 1, 'POINT', 0, 'COMMA')} + 'đ'"></span>
+                            <div th:if="${v.maxDiscount}" class="small text-muted" th:text="'Tối đa ' + ${#numbers.formatDecimal(v.maxDiscount, 1, 'POINT', 0, 'COMMA')} + 'đ'"></div></td>
+                        <td th:text="${#numbers.formatDecimal(v.minOrderValue, 1, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                        <td th:text="${v.usedCount} + ' / ' + ${v.quantity}"></td>
+                        <td class="small"><div th:text="${#temporals.format(v.startDate, 'dd/MM/yyyy HH:mm')}"></div>
+                            <div th:text="'→ ' + ${#temporals.format(v.endDate, 'dd/MM/yyyy HH:mm')}"></div></td>
+                        <td><span class="badge" th:classappend="${v.usable} ? 'bg-success' : 'bg-secondary'" th:text="${v.statusLabel}"></span></td>
+                        <td class="text-end pe-3 text-nowrap">
+                            <a th:href="@{/vendor/vouchers/{id}/edit(id=${v.id})}" class="btn btn-sm btn-outline-primary"><i class="fas fa-pen"></i></a>
+                            <form th:action="@{/vendor/vouchers/{id}/toggle(id=${v.id})}" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-outline-warning" th:title="${v.active} ? 'Tắt' : 'Bật'"><i class="fas fa-power-off"></i></button></form>
+                            <form th:action="@{/vendor/vouchers/{id}/delete(id=${v.id})}" method="post" class="d-inline" onsubmit="return confirm('Xóa voucher này?')">
+                                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div></div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/vendor-layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav('cart')}"></nav>
+
+<main class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-2">
+            <li class="breadcrumb-item"><a th:href="@{/cart}">Giỏ hàng</a></li>
+            <li class="breadcrumb-item active">Thanh toán</li>
+        </ol>
+    </nav>
+    <h1 class="sf-page-title mb-3"><i class="fas fa-lock me-2"></i>Thanh toán</h1>
+    <div th:replace="~{fragments/storefront :: alerts}"></div>
+
+    <form th:action="@{/checkout/place}" method="post" id="checkoutPlaceForm" novalidate
+          th:attr="data-voucher-url=@{/checkout/api/voucher}">
+        <input type="hidden" name="items" th:each="i : ${items}" th:value="${i}" />
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- 1. Dia chi -->
+                <section class="sf-panel mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="sf-panel-title mb-0"><i class="fas fa-location-dot text-danger me-2"></i>Địa chỉ nhận hàng</h2>
+                        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" th:if="${canAddAddress}"
+                                data-bs-toggle="modal" data-bs-target="#addressModal"><i class="fas fa-plus me-1"></i>Thêm địa chỉ</button>
+                    </div>
+                    <div th:if="${#lists.isEmpty(addresses)}" class="alert alert-warning py-2 small mb-0">
+                        Bạn chưa có địa chỉ nhận hàng. Bấm <strong>"Thêm địa chỉ"</strong> để tiếp tục.
+                    </div>
+                    <div class="sf-option-list">
+                        <label class="sf-option" th:each="a : ${addresses}">
+                            <input class="form-check-input" type="radio" name="addressId" th:value="${a.id}"
+                                   th:checked="${a.id == selectedAddressId}" required />
+                            <span class="flex-grow-1">
+                                <strong th:text="${a.receiverName}">Tên</strong>
+                                <span class="text-muted" th:text="' | ' + ${a.phone}">SĐT</span>
+                                <span th:if="${a.defaultAddress}" class="badge bg-danger-subtle text-danger ms-1">Mặc định</span>
+                                <span class="d-block small text-muted" th:text="${a.fullAddress}">Địa chỉ</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="invalid-feedback d-block small" data-error-for="addressId"></div>
+                    <a th:href="@{/profile/addresses}" class="small text-decoration-none" th:unless="${#lists.isEmpty(addresses)}">
+                        Quản lý sổ địa chỉ</a>
+                </section>
+
+                <!-- 2. San pham theo shop + voucher -->
+                <section class="sf-panel p-0 mb-3 sf-cart-shop sf-co-group" th:each="g : ${groups}"
+                         th:attr="data-shop-id=${g.shopId},data-subtotal=${g.subtotal}">
+                    <header class="sf-cart-shop-head d-flex align-items-center gap-2 px-3 py-2">
+                        <i class="fas fa-store text-warning"></i>
+                        <strong th:text="${g.shopName}">Shop</strong>
+                        <small class="text-muted ms-auto">Đơn hàng riêng của shop</small>
+                    </header>
+                    <div class="px-3 py-2 d-flex gap-3 align-items-center sf-cart-line" th:each="l : ${g.lines}">
+                        <img th:src="@{${l.imageUrl}}" th:alt="${l.name}" class="sf-cart-img" style="width:56px;height:56px"
+                             onerror="this.onerror=null;this.src='/images/yumorus-logo-transparent.png';" />
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="text-truncate fw-semibold" th:text="${l.name}">Tên</div>
+                            <small class="text-muted" th:text="${#numbers.formatDecimal(l.unitPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫ × ' + ${l.quantity}"></small>
+                        </div>
+                        <strong th:text="${#numbers.formatDecimal(l.lineTotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                    </div>
+                    <div class="px-3 py-3 border-top bg-light-subtle">
+                        <label class="small fw-semibold mb-1" th:for="'v-' + ${g.shopId}"><i class="fas fa-ticket text-danger me-1"></i>Mã giảm giá của shop</label>
+                        <div class="input-group input-group-sm sf-voucher-box">
+                            <input type="text" class="form-control text-uppercase sf-voucher-input" maxlength="30"
+                                   th:id="'v-' + ${g.shopId}" th:name="'vouchers[' + ${g.shopId} + ']'" placeholder="Nhập mã" autocomplete="off" />
+                            <button class="btn btn-dark sf-voucher-apply" type="button">Áp dụng</button>
+                            <button class="btn btn-outline-secondary sf-voucher-remove d-none" type="button" title="Bỏ mã">✕</button>
+                        </div>
+                        <div class="small mt-1 sf-voucher-msg"></div>
+                        <div class="d-flex flex-wrap gap-1 mt-2" th:unless="${#lists.isEmpty(g.vouchers)}">
+                            <button type="button" class="btn btn-sm sf-voucher-chip" th:each="v : ${g.vouchers}"
+                                    th:attr="data-code=${v.code}"
+                                    th:title="${v.description}">
+                                <span class="fw-bold" th:text="${v.code}">CODE</span>
+                                <span class="small text-muted"
+                                      th:text="' · ' + (${v.discountType.name() == 'PERCENT'} ? 'Giảm ' + ${#numbers.formatDecimal(v.discountValue, 0, 0)} + '%' : 'Giảm ' + ${#numbers.formatDecimal(v.discountValue, 0, 'POINT', 0, 'COMMA')} + '₫') + ' đơn từ ' + ${#numbers.formatDecimal(v.minOrderValue, 0, 'POINT', 0, 'COMMA')} + '₫'"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <footer class="px-3 py-2 border-top small">
+                        <div class="d-flex justify-content-between"><span class="text-muted">Tiền hàng</span>
+                            <span th:text="${#numbers.formatDecimal(g.subtotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0</span></div>
+                        <div class="d-flex justify-content-between"><span class="text-muted">Giảm giá</span>
+                            <span class="text-danger sf-g-discount">-0 ₫</span></div>
+                        <div class="d-flex justify-content-between"><span class="text-muted">Phí vận chuyển</span>
+                            <span class="sf-g-ship">0 ₫</span></div>
+                        <div class="d-flex justify-content-between fw-bold mt-1"><span>Tổng đơn của shop</span>
+                            <span class="sf-g-total">0 ₫</span></div>
+                    </footer>
+                </section>
+
+                <!-- 3. Van chuyen -->
+                <section class="sf-panel mb-3">
+                    <h2 class="sf-panel-title"><i class="fas fa-truck-fast me-2"></i>Nhà vận chuyển</h2>
+                    <div class="sf-option-list">
+                        <label class="sf-option" th:each="c, st : ${carriers}">
+                            <input class="form-check-input" type="radio" name="carrierId" th:value="${c.id}"
+                                   th:checked="${st.first}" th:attr="data-fee=${c.fee}" required />
+                            <span class="flex-grow-1">
+                                <strong th:text="${c.name}">GHN</strong>
+                                <span class="d-block small text-muted"
+                                      th:text="${c.estimatedTime} + (${c.description} != null ? ' · ' + ${c.description} : '')"></span>
+                            </span>
+                            <strong th:text="${#numbers.formatDecimal(c.fee, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0</strong>
+                        </label>
+                    </div>
+                    <small class="text-muted" th:if="${#lists.size(groups) > 1}">
+                        <i class="fas fa-circle-info me-1"></i>Bạn mua từ <span th:text="${#lists.size(groups)}"></span> shop, mỗi shop giao một kiện riêng nên phí vận chuyển tính theo từng đơn.</small>
+                </section>
+
+                <!-- 4. Thanh toan -->
+                <section class="sf-panel mb-3">
+                    <h2 class="sf-panel-title"><i class="fas fa-wallet me-2"></i>Phương thức thanh toán</h2>
+                    <div class="sf-option-list">
+                        <label class="sf-option">
+                            <input class="form-check-input" type="radio" name="paymentMethod" value="COD" checked />
+                            <span class="flex-grow-1"><strong>Thanh toán khi nhận hàng (COD)</strong>
+                                <span class="d-block small text-muted">Trả tiền mặt cho nhân viên giao hàng</span></span>
+                            <i class="fas fa-money-bill-wave text-success fa-lg"></i>
+                        </label>
+                        <label class="sf-option" th:classappend="${!vnpayReady} ? 'opacity-50'">
+                            <input class="form-check-input" type="radio" name="paymentMethod" value="VNPAY" th:disabled="${!vnpayReady}" />
+                            <span class="flex-grow-1"><strong>VNPAY</strong>
+                                <span class="d-block small text-muted" th:text="${vnpayReady} ? 'Thẻ ATM nội địa, Visa/Master, QR ngân hàng' : 'Chưa cấu hình cổng VNPAY (tạm thời chỉ nhận COD)'"></span></span>
+                            <span class="badge bg-primary">VNPAY</span>
+                        </label>
+                    </div>
+                    <label for="note" class="small fw-semibold mt-3 mb-1">Ghi chú cho shop (không bắt buộc)</label>
+                    <textarea id="note" name="note" class="form-control form-control-sm" rows="2" maxlength="255"
+                              placeholder="Ví dụ: giao giờ hành chính, gọi trước khi giao..."></textarea>
+                </section>
+            </div>
+
+            <!-- Tong -->
+            <div class="col-lg-4">
+                <aside class="sf-panel sf-cart-summary">
+                    <h2 class="sf-panel-title">Tổng thanh toán</h2>
+                    <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Tiền hàng</span>
+                        <span th:text="${#numbers.formatDecimal(subtotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'" id="coSubtotal">0</span></div>
+                    <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Giảm giá voucher</span>
+                        <span class="text-danger" id="coDiscount">-0 ₫</span></div>
+                    <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Phí vận chuyển (<span th:text="${#lists.size(groups)}">1</span> đơn)</span>
+                        <span id="coShip">0 ₫</span></div>
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-baseline mb-3">
+                        <span class="fw-semibold">Tổng cộng</span>
+                        <span class="sf-price-now fs-4" id="coTotal">0 ₫</span>
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 py-2" id="placeOrderBtn" th:disabled="${#lists.isEmpty(addresses)}">
+                        <span class="spinner-border spinner-border-sm d-none me-1"></span>
+                        <i class="fas fa-check me-1"></i>Đặt hàng</button>
+                    <div class="invalid-feedback d-block small mt-2" id="placeError"></div>
+                    <p class="small text-muted mt-3 mb-0">Bấm "Đặt hàng" đồng nghĩa bạn đồng ý với điều khoản mua hàng của YUMORUS.</p>
+                    <a th:href="@{/cart}" class="btn btn-link w-100 mt-1 text-decoration-none">← Quay lại giỏ hàng</a>
+                </aside>
+            </div>
+        </div>
+    </form>
+</main>
+
+<!-- Modal them dia chi -->
+<div class="modal fade" id="addressModal" tabindex="-1" aria-labelledby="addressModalLabel" aria-hidden="true"
+     th:attr="data-auto-open=${openAddressModal != null and openAddressModal}">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" th:action="@{/checkout/address}" method="post" th:object="${addressForm}" novalidate>
+            <input type="hidden" name="items" th:each="i : ${items}" th:value="${i}" />
+            <div class="modal-header">
+                <h5 class="modal-title" id="addressModalLabel">Thêm địa chỉ nhận hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-sm-6">
+                    <label class="form-label small">Họ tên người nhận *</label>
+                    <input type="text" class="form-control" th:field="*{receiverName}" maxlength="100" required
+                           th:classappend="${#fields.hasErrors('receiverName')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:errors="*{receiverName}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label small">Số điện thoại *</label>
+                    <input type="tel" class="form-control" th:field="*{phone}" maxlength="13" required pattern="^(0|\+84)\d{9,10}$"
+                           th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:errors="*{phone}">Số điện thoại không hợp lệ</div>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label small">Tỉnh/Thành *</label>
+                    <input type="text" class="form-control" th:field="*{province}" maxlength="100" required
+                           th:classappend="${#fields.hasErrors('province')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:errors="*{province}"></div>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label small">Quận/Huyện *</label>
+                    <input type="text" class="form-control" th:field="*{district}" maxlength="100" required
+                           th:classappend="${#fields.hasErrors('district')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:errors="*{district}"></div>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label small">Phường/Xã *</label>
+                    <input type="text" class="form-control" th:field="*{ward}" maxlength="100" required
+                           th:classappend="${#fields.hasErrors('ward')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:errors="*{ward}"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small">Số nhà, tên đường *</label>
+                    <input type="text" class="form-control" th:field="*{detailAddress}" maxlength="255" required
+                           th:classappend="${#fields.hasErrors('detailAddress')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:errors="*{detailAddress}"></div>
+                </div>
+                <div class="col-12 form-check ms-1">
+                    <input class="form-check-input" type="checkbox" th:field="*{defaultAddress}" />
+                    <label class="form-check-label small" th:for="${#ids.prev('defaultAddress')}">Đặt làm địa chỉ mặc định</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-gold">Lưu địa chỉ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>

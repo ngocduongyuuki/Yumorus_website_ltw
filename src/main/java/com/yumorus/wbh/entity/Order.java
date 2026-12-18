@@ -25,6 +25,11 @@ public class Order {
     @JoinColumn(name = "user_id")
     private User user;
 
+    /** Shop xu ly don hang (moi don thuoc 1 shop; checkout tach don theo shop). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shop_id")
+    private Shop shop;
+
     @Column(name = "shipper_id")
     private Long shipperId;
 

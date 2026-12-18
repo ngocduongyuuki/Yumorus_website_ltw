@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav('cart')}"></nav>
+
+<main class="container py-4" style="max-width: 860px">
+    <div class="sf-panel text-center py-4 mb-3" th:switch="${paymentStatus.name()}">
+        <th:block th:case="'FAILED'">
+            <i class="fas fa-circle-xmark fa-3x text-danger mb-2"></i>
+            <h1 class="h4 fw-bold">Thanh toán không thành công</h1>
+            <p class="text-muted mb-1" th:text="${gatewayMessage}">Lý do</p>
+            <p class="small text-muted mb-0">Đơn hàng đã được hủy và sản phẩm đã được trả lại giỏ hàng để bạn thanh toán lại.</p>
+        </th:block>
+        <th:block th:case="'PENDING'">
+            <i class="fas fa-hourglass-half fa-3x text-warning mb-2"></i>
+            <h1 class="h4 fw-bold">Đang chờ thanh toán VNPAY</h1>
+            <p class="text-muted mb-0">Hệ thống chưa nhận được kết quả thanh toán.</p>
+        </th:block>
+        <th:block th:case="*">
+            <i class="fas fa-circle-check fa-3x text-success mb-2"></i>
+            <h1 class="h4 fw-bold">Đặt hàng thành công!</h1>
+            <p class="text-muted mb-0" th:text="${paymentStatus.name() == 'PAID'} ? 'Đã thanh toán qua VNPAY. Shop sẽ sớm xác nhận đơn hàng.' : 'Bạn sẽ thanh toán khi nhận hàng (COD). Shop sẽ sớm xác nhận đơn hàng.'"></p>
+        </th:block>
+        <div class="small text-muted mt-2">Mã giao dịch: <strong th:text="${txnRef}">YM...</strong></div>
+    </div>
+
+    <section class="sf-panel mb-3" th:each="p : ${payments}" th:with="o=${p.order}">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <div>
+                <strong th:text="'Đơn #' + ${o.id}">Đơn</strong>
+                <span class="text-muted" th:text="' · ' + ${o.shop.name}"></span>
+            </div>
+            <span class="badge" th:classappend="${o.orderStatus.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-warning text-dark'"
+                  th:text="${o.orderStatus.label}">Chờ xác nhận</span>
+        </div>
+        <div class="small d-flex justify-content-between" th:each="d : ${o.orderDetails}">
+            <span class="text-truncate me-2" th:text="${d.product.name} + ' × ' + ${d.quantity}"></span>
+            <span th:text="${#numbers.formatDecimal(d.subtotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></span>
+        </div>
+        <hr class="my-2" />
+        <div class="small d-flex justify-content-between"><span class="text-muted">Vận chuyển</span>
+            <span th:text="${p.carrierName} + ' · ' + ${#numbers.formatDecimal(o.shippingFee, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></span></div>
+        <div class="small d-flex justify-content-between" th:if="${p.voucherCode}"><span class="text-muted" th:text="'Voucher ' + ${p.voucherCode}"></span>
+            <span class="text-danger" th:text="'-' + ${#numbers.formatDecimal(p.discountAmount, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></span></div>
+        <div class="small d-flex justify-content-between"><span class="text-muted">Thanh toán</span>
+            <span th:text="${p.paymentMethod} + ' · ' + (${p.paymentStatus.name() == 'UNPAID'} ? 'Thanh toán khi nhận hàng' : ${p.paymentStatus.label})"></span></div>
+        <div class="d-flex justify-content-between fw-bold mt-1"><span>Tổng đơn</span>
+            <span th:text="${#numbers.formatDecimal(o.totalCost, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></span></div>
+        <div class="small text-muted mt-2">
+            Giao tới: <span th:text="${o.lastName} + ' ' + ${o.firstName} + ' · ' + ${o.phone} + ' · ' + ${o.address} + ', ' + ${o.province}"></span>
+        </div>
+    </section>
+
+    <div class="sf-panel d-flex justify-content-between align-items-center mb-3">
+        <span class="fw-semibold">Tổng cộng</span>
+        <span class="sf-price-now fs-4" th:text="${#numbers.formatDecimal(total, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0</span>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <a th:href="@{/myorders}" class="btn btn-dark rounded-pill px-4"><i class="fas fa-receipt me-1"></i>Xem đơn mua</a>
+        <a th:href="@{/cart}" class="btn btn-outline-dark rounded-pill px-4" th:if="${paymentStatus.name() == 'FAILED'}">Về giỏ hàng</a>
+        <a th:href="@{/home}" class="btn btn-gold rounded-pill px-4">Tiếp tục mua sắm</a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>

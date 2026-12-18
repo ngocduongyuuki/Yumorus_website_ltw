@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav('products')}"></nav>
+<div th:replace="~{fragments/storefront :: csrf}"></div>
+
+<main class="container py-4" th:with="c=${product.card}">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-3">
+            <li class="breadcrumb-item"><a th:href="@{/home}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/categories/{id}(id=${product.categoryId})}" th:text="${product.categoryName}">Danh mục</a></li>
+            <li class="breadcrumb-item active text-truncate" style="max-width: 320px" th:text="${product.name}">Sản phẩm</li>
+        </ol>
+    </nav>
+
+    <div th:replace="~{fragments/storefront :: alerts}"></div>
+
+    <div class="row g-4 g-lg-5">
+        <!-- Anh -->
+        <div class="col-md-6 col-lg-5">
+            <div class="sf-detail-img">
+                <span th:if="${c.onSale}" class="badge badge-gold sf-detail-badge" th:text="'-' + ${c.discount} + '%'">-10%</span>
+                <img th:src="@{${c.imageUrl}}" th:alt="${c.name}"
+                     onerror="this.onerror=null;this.src='/images/yumorus-logo-transparent.png';" />
+            </div>
+        </div>
+
+        <!-- Thong tin -->
+        <div class="col-md-6 col-lg-7">
+            <a th:href="@{/shops/{id}(id=${product.shopId})}" class="sf-detail-shop">
+                <i class="fas fa-store me-1"></i><span th:text="${product.shopName}">Shop</span></a>
+            <h1 class="sf-detail-title" th:text="${c.name}">Tên sản phẩm</h1>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 small mb-3">
+                <a href="#reviews" class="text-decoration-none d-flex align-items-center gap-1">
+                    <strong class="text-dark" th:text="${c.ratingText}">0.0</strong>
+                    <span class="text-warning">
+                        <i th:each="i : ${#numbers.sequence(1, 5)}"
+                           th:class="${i <= c.fullStars} ? 'fas fa-star' : (${i == c.fullStars + 1 and c.halfStar} ? 'fas fa-star-half-stroke' : 'far fa-star')"></i>
+                    </span>
+                    <span class="text-muted" th:text="'(' + ${c.reviewCount} + ' đánh giá)'">(0 đánh giá)</span>
+                </a>
+                <span class="text-muted">|</span>
+                <span><strong th:text="${c.sold}">0</strong> <span class="text-muted">đã bán</span></span>
+                <span class="text-muted">|</span>
+                <span><i class="fas fa-heart text-danger me-1"></i><strong id="likeCount" th:text="${c.likeCount}">0</strong> <span class="text-muted">lượt thích</span></span>
+            </div>
+
+            <div class="sf-price-box mb-3">
+                <span class="sf-price-now" th:text="${#numbers.formatDecimal(c.finalPrice, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</span>
+                <th:block th:if="${c.onSale}">
+                    <span class="sf-price-old" th:text="${#numbers.formatDecimal(c.price, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</span>
+                    <span class="badge bg-danger" th:text="'Giảm ' + ${c.discount} + '%'">-10%</span>
+                </th:block>
+            </div>
+
+            <dl class="row small sf-detail-meta mb-3">
+                <dt class="col-4 col-sm-3">Danh mục</dt>
+                <dd class="col-8 col-sm-9"><a th:href="@{/categories/{id}(id=${product.categoryId})}" th:text="${product.categoryName}">x</a></dd>
+                <dt class="col-4 col-sm-3" th:if="${product.sku}">Mã SP</dt>
+                <dd class="col-8 col-sm-9" th:if="${product.sku}" th:text="${product.sku}">SKU</dd>
+                <dt class="col-4 col-sm-3">Tình trạng</dt>
+                <dd class="col-8 col-sm-9">
+                    <span th:if="${c.outOfStock}" class="badge bg-secondary">Hết hàng</span>
+                    <span th:unless="${c.outOfStock}" class="text-success fw-semibold"
+                          th:text="'Còn ' + ${c.stock} + ' sản phẩm'">Còn hàng</span>
+                </dd>
+                <dt class="col-4 col-sm-3">Vận chuyển</dt>
+                <dd class="col-8 col-sm-9">Nhiều đơn vị vận chuyển, chọn khi thanh toán</dd>
+            </dl>
+
+            <!-- Them vao gio (Module 3) + Thich -->
+            <form th:action="@{/cart/add}" method="post" class="sf-buy-box" id="addToCartForm" novalidate>
+                <input type="hidden" name="productId" th:value="${product.id}" />
+                <div th:if="${addedToCart}" class="alert alert-light border d-flex flex-wrap align-items-center gap-2 py-2">
+                    <i class="fas fa-cart-shopping text-success"></i><span class="small">Sản phẩm đã nằm trong giỏ.</span>
+                    <a th:href="@{/cart}" class="btn btn-sm btn-dark rounded-pill ms-auto">Xem giỏ hàng</a>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3" th:unless="${c.outOfStock or canAdd == 0}">
+                    <label for="qty" class="small text-muted mb-0">Số lượng</label>
+                    <div class="input-group sf-qty">
+                        <button class="btn btn-outline-secondary" type="button" data-qty-step="-1" aria-label="Giảm">−</button>
+                        <input id="qty" type="number" name="quantity" class="form-control text-center" value="1"
+                               min="1" step="1" th:attr="max=${canAdd}" required />
+                        <button class="btn btn-outline-secondary" type="button" data-qty-step="1" aria-label="Tăng">+</button>
+                    </div>
+                    <small class="text-muted">
+                        <span th:text="'Có thể thêm tối đa ' + ${canAdd}">Tối đa</span>
+                        <span th:if="${inCart > 0}" th:text="' · Trong giỏ: ' + ${inCart}"></span>
+                    </small>
+                    <div class="invalid-feedback d-block w-100" id="qtyError"></div>
+                </div>
+                <div th:if="${!c.outOfStock and canAdd == 0}" class="alert alert-warning py-2 small">
+                    <i class="fas fa-circle-info me-1"></i>Bạn đã thêm số lượng tối đa có thể mua của sản phẩm này vào giỏ.
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <th:block sec:authorize="hasRole('USER')">
+                        <button type="submit" class="btn btn-outline-dark px-4" th:disabled="${c.outOfStock or canAdd == 0}">
+                            <i class="fas fa-cart-plus me-1"></i>Thêm vào giỏ hàng</button>
+                        <button type="submit" name="buyNow" value="true" class="btn btn-gold px-4" th:disabled="${c.outOfStock or canAdd == 0}">
+                            <i class="fas fa-bolt me-1"></i>Mua ngay</button>
+                        <button type="button" class="btn btn-outline-danger px-3 sf-like-btn"
+                                th:classappend="${liked} ? 'active'"
+                                th:attr="data-product-id=${product.id},data-liked=${liked},data-login-url=@{/login}"
+                                aria-label="Thích sản phẩm">
+                            <i th:class="${liked} ? 'fas fa-heart' : 'far fa-heart'"></i>
+                            <span class="sf-like-label" th:text="${liked} ? 'Đã thích' : 'Thích'">Thích</span>
+                        </button>
+                    </th:block>
+                    <th:block sec:authorize="!isAuthenticated()">
+                        <a th:href="@{/login}" class="btn btn-gold px-4"><i class="fas fa-right-to-bracket me-1"></i>Đăng nhập để mua hàng</a>
+                        <a th:href="@{/login}" class="btn btn-outline-danger px-3" title="Đăng nhập để thích sản phẩm"><i class="far fa-heart me-1"></i>Thích</a>
+                    </th:block>
+                    <div sec:authorize="isAuthenticated() and !hasRole('USER')" class="small text-muted">
+                        Tài khoản hiện tại không dùng để mua hàng.</div>
+                </div>
+            </form>
+
+            <div class="sf-shop-box mt-4 d-flex align-items-center gap-3">
+                <img th:src="${product.shopLogo != null} ? @{${product.shopLogo}} : @{/images/yumorus-logo-transparent.png}" alt="logo" />
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fw-bold text-truncate" th:text="${product.shopName}">Shop</div>
+                    <small class="text-muted d-block text-truncate" th:text="${product.shopAddress}">Địa chỉ</small>
+                </div>
+                <a th:href="@{/shops/{id}(id=${product.shopId})}" class="btn btn-sm btn-outline-dark rounded-pill">Xem shop</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mo ta + Danh gia -->
+    <div class="row g-4 mt-2">
+        <div class="col-lg-8">
+            <section class="sf-panel mb-4">
+                <h2 class="sf-panel-title">Mô tả sản phẩm</h2>
+                <p class="mb-0 sf-desc" th:text="${product.description ?: 'Chưa có mô tả.'}">Mô tả</p>
+            </section>
+
+            <section class="sf-panel" id="reviews">
+                <h2 class="sf-panel-title">Đánh giá sản phẩm</h2>
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-sm-4 text-center">
+                        <div class="sf-rating-big" th:text="${c.ratingText}">0.0</div>
+                        <div class="text-warning">
+                            <i th:each="i : ${#numbers.sequence(1, 5)}"
+                               th:class="${i <= c.fullStars} ? 'fas fa-star' : (${i == c.fullStars + 1 and c.halfStar} ? 'fas fa-star-half-stroke' : 'far fa-star')"></i>
+                        </div>
+                        <small class="text-muted" th:text="${c.reviewCount} + ' đánh giá'">0 đánh giá</small>
+                    </div>
+                    <div class="col-sm-8">
+                        <div class="d-flex align-items-center gap-2 small mb-1" th:each="e : ${breakdown}">
+                            <span class="text-nowrap" style="width: 42px" th:text="${e.key} + ' ★'">5 ★</span>
+                            <div class="progress flex-grow-1" style="height: 8px">
+                                <div class="progress-bar bg-warning" role="progressbar"
+                                     th:style="'width:' + (${c.reviewCount > 0} ? ${e.value * 100 / c.reviewCount} : 0) + '%'"></div>
+                            </div>
+                            <span class="text-muted text-end" style="width: 32px" th:text="${e.value}">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="small text-muted"><i class="fas fa-circle-info me-1"></i>Chỉ khách hàng đã mua và nhận hàng mới có thể đánh giá sản phẩm.</p>
+
+                <div th:if="${reviews.empty}" class="text-muted text-center py-4">Chưa có đánh giá nào cho sản phẩm này.</div>
+                <div id="reviewList">
+                    <th:block th:each="r : ${reviews.content}">
+                        <div th:replace="~{guest/product-detail :: reviewItem(${r})}"></div>
+                    </th:block>
+                </div>
+                <div class="text-center mt-3" th:if="${reviews.hasNext()}">
+                    <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-4" id="loadMoreReviews"
+                            th:attr="data-url=@{/products/{id}/reviews(id=${product.id})},data-next-page=1">
+                        Xem thêm đánh giá
+                        <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Da xem gan day -->
+        <aside class="col-lg-4" sec:authorize="hasRole('USER')">
+            <section class="sf-panel">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="sf-panel-title mb-0">Đã xem gần đây</h2>
+                    <a th:href="@{/viewed}" class="small sf-see-all">Tất cả</a>
+                </div>
+                <p th:if="${#lists.isEmpty(recentlyViewed)}" class="text-muted small mb-0">Bạn chưa xem sản phẩm nào khác.</p>
+                <a th:each="v : ${recentlyViewed}" th:href="@{/products/{id}(id=${v.id})}" class="sf-mini-item">
+                    <img th:src="@{${v.imageUrl}}" th:alt="${v.name}" loading="lazy" />
+                    <div class="min-w-0">
+                        <div class="small fw-semibold text-truncate" th:text="${v.name}">Tên</div>
+                        <div class="small text-danger fw-bold" th:text="${#numbers.formatDecimal(v.finalPrice, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div>
+                    </div>
+                </a>
+            </section>
+        </aside>
+    </div>
+
+    <!-- San pham lien quan -->
+    <section class="mt-5" th:unless="${#lists.isEmpty(related)}">
+        <div class="sf-section-head">
+            <h2 class="sf-section-title">Sản phẩm cùng danh mục</h2>
+            <a th:href="@{/categories/{id}(id=${product.categoryId})}" class="sf-see-all">Xem thêm <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-4">
+            <div class="col" th:each="p : ${related}">
+                <div th:replace="~{fragments/storefront :: productCard(${p})}"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Cac fragment dung lai (khong render truc tiep tren trang) -->
+<th:block th:if="${false}">
+<!-- 1 danh gia -->
+<div th:fragment="reviewItem(r)" class="sf-review">
+    <div class="d-flex align-items-center gap-2 mb-1">
+        <div class="sf-avatar" th:text="${#strings.substring(r.userName, 0, 1)}">A</div>
+        <div>
+            <div class="fw-semibold small" th:text="${r.userName}">Tên</div>
+            <div class="text-warning small">
+                <i th:each="i : ${#numbers.sequence(1, 5)}" th:class="${i <= r.rating} ? 'fas fa-star' : 'far fa-star'"></i>
+                <span class="text-muted ms-2" th:text="${#temporals.format(r.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</span>
+                <span th:if="${r.verifiedPurchase}" class="badge bg-success-subtle text-success ms-1">Đã mua hàng</span>
+            </div>
+        </div>
+    </div>
+    <p class="mb-2 small sf-review-text" th:text="${r.comment}">Nội dung</p>
+    <div class="d-flex flex-wrap gap-2" th:unless="${#lists.isEmpty(r.media)}">
+        <th:block th:each="m : ${r.media}">
+            <video th:if="${m.video}" th:src="${m.url}" class="sf-review-media" controls preload="metadata"></video>
+            <a th:unless="${m.video}" th:href="${m.url}" target="_blank" rel="noopener">
+                <img th:src="${m.url}" class="sf-review-media" alt="Ảnh đánh giá" loading="lazy" /></a>
+        </th:block>
+    </div>
+</div>
+
+<!-- Fragment tra ve khi lazy loading danh gia -->
+<th:block th:fragment="reviewItems">
+    <div th:each="r : ${items}" class="sf-review-wrap" th:attr="data-has-next=${hasNext}">
+        <div th:replace="~{guest/product-detail :: reviewItem(${r})}"></div>
+    </div>
+</th:block>
+</th:block>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>
