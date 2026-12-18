@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- CSS rieng cua phan he Guest/User (dat trong body vi head dung chung cua layout) -->
+<th:block th:fragment="styles">
+    <link rel="stylesheet" th:href="@{/css/storefront.css}" />
+</th:block>
+
+<!-- Thanh dieu huong phu cua phan he mua sam -->
+<nav th:fragment="subnav(active)" class="sf-subnav border-bottom bg-white">
+    <div class="container d-flex align-items-center gap-1 overflow-auto">
+        <a th:href="@{/home}" class="sf-subnav-link" th:classappend="${active == 'home'} ? 'active'">
+            <i class="fas fa-house me-1"></i>Trang chủ</a>
+        <a th:href="@{/products}" class="sf-subnav-link" th:classappend="${active == 'products'} ? 'active'">
+            <i class="fas fa-spray-can-sparkles me-1"></i>Sản phẩm</a>
+        <a th:href="@{/categories}" class="sf-subnav-link" th:classappend="${active == 'categories'} ? 'active'">
+            <i class="fas fa-layer-group me-1"></i>Danh mục</a>
+        <a th:href="@{/products(onSale=true)}" class="sf-subnav-link text-danger" th:classappend="${active == 'sale'} ? 'active'">
+            <i class="fas fa-tags me-1"></i>Đang giảm giá</a>
+        <th:block sec:authorize="hasRole('USER')">
+            <span class="ms-auto"></span>
+            <a th:href="@{/wishlist}" class="sf-subnav-link" th:classappend="${active == 'wishlist'} ? 'active'">
+                <i class="fas fa-heart me-1 text-danger"></i>Yêu thích</a>
+            <a th:href="@{/viewed}" class="sf-subnav-link" th:classappend="${active == 'viewed'} ? 'active'">
+                <i class="fas fa-clock-rotate-left me-1"></i>Đã xem</a>
+            <a th:href="@{/myorders}" class="sf-subnav-link" th:classappend="${active == 'orders'} ? 'active'">
+                <i class="fas fa-receipt me-1"></i>Đơn mua</a>
+            <a th:href="@{/cart}" class="sf-subnav-link" th:classappend="${active == 'cart'} ? 'active'">
+                <i class="fas fa-bag-shopping me-1"></i>Giỏ hàng
+                <span class="badge rounded-pill bg-danger ms-1" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">0</span></a>
+        </th:block>
+    </div>
+</nav>
+
+<!-- CSRF token cho cac lenh AJAX (Spring Security bat CSRF cho trang web) -->
+<div th:fragment="csrf" id="sfCsrf" hidden
+     th:attr="data-header=${_csrf != null} ? ${_csrf.headerName} : '',data-token=${_csrf != null} ? ${_csrf.token} : ''"></div>
+
+<!-- The san pham -->
+<div th:fragment="productCard(p)" class="product-card sf-card">
+    <a th:href="@{/products/{id}(id=${p.id})}" class="img-wrapper d-block">
+        <span th:if="${p.onSale}" class="badge badge-gold badge-discount" th:text="'-' + ${p.discount} + '%'">-10%</span>
+        <span th:if="${p.outOfStock}" class="badge bg-secondary sf-badge-stock">Hết hàng</span>
+        <img th:src="@{${p.imageUrl}}" th:alt="${p.name}" loading="lazy"
+             onerror="this.onerror=null;this.src='/images/yumorus-logo-transparent.png';" />
+    </a>
+    <div class="card-info">
+        <a th:href="@{/shops/{id}(id=${p.shopId})}" class="brand-sub text-truncate d-block" th:title="'Shop: ' + ${p.shopName}">
+            <i class="fas fa-store me-1"></i><span th:text="${p.shopName}">Shop</span></a>
+        <a th:href="@{/products/{id}(id=${p.id})}" class="product-name" th:text="${p.name}" th:title="${p.name}">Tên sản phẩm</a>
+        <div class="rating-stars d-flex align-items-center gap-1">
+            <span>
+                <i th:each="i : ${#numbers.sequence(1, 5)}"
+                   th:class="${i <= p.fullStars} ? 'fas fa-star' : (${i == p.fullStars + 1 and p.halfStar} ? 'fas fa-star-half-stroke' : 'far fa-star')"></i>
+            </span>
+            <small class="text-muted" th:if="${p.reviewCount > 0}" th:text="'(' + ${p.reviewCount} + ')'">(12)</small>
+            <small class="text-muted ms-auto" th:text="'Đã bán ' + ${p.soldLabel}">Đã bán 10</small>
+        </div>
+        <div class="price-row flex-wrap">
+            <span class="current-price" th:text="${#numbers.formatDecimal(p.finalPrice, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</span>
+            <span th:if="${p.onSale}" class="original-price" th:text="${#numbers.formatDecimal(p.price, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</span>
+        </div>
+        <div class="sf-card-foot small text-muted mt-1" th:if="${p.likeCount > 0}">
+            <i class="fas fa-heart text-danger me-1"></i><span th:text="${p.likeCount} + ' lượt thích'">0</span>
+        </div>
+    </div>
+</div>
+
+<!-- Phan trang: giu nguyen cac tieu chi loc trong baseUrl -->
+<nav th:fragment="pagination(page, baseUrl)" th:if="${page.totalPages > 1}" aria-label="Phân trang" class="mt-4">
+    <ul class="pagination justify-content-center flex-wrap sf-pagination">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link" th:href="@{${baseUrl}(page=${page.number - 1})}" aria-label="Trang trước">&laquo;</a>
+        </li>
+        <th:block th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+            <li class="page-item" th:if="${i == 0 or i == page.totalPages - 1 or (i >= page.number - 2 and i <= page.number + 2)}"
+                th:classappend="${i == page.number} ? 'active'">
+                <a class="page-link" th:href="@{${baseUrl}(page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item disabled"
+                th:if="${(i == page.number - 3 and i > 0) or (i == page.number + 3 and i < page.totalPages - 1)}">
+                <span class="page-link">&hellip;</span>
+            </li>
+        </th:block>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link" th:href="@{${baseUrl}(page=${page.number + 1})}" aria-label="Trang sau">&raquo;</a>
+        </li>
+    </ul>
+</nav>
+
+<!-- Trang thai rong -->
+<div th:fragment="empty(message)" class="text-center py-5 sf-empty">
+    <i class="fas fa-box-open fa-3x mb-3"></i>
+    <p class="mb-3" th:text="${message}">Không có dữ liệu</p>
+    <a th:href="@{/products}" class="btn btn-dark rounded-pill px-4">Xem tất cả sản phẩm</a>
+</div>
+
+<!-- Thong bao flash -->
+<div th:fragment="alerts">
+    <div th:if="${success}" class="alert alert-success py-2"><i class="fas fa-circle-check me-1"></i><span th:text="${success}"></span></div>
+    <div th:if="${error}" class="alert alert-danger py-2"><i class="fas fa-circle-exclamation me-1"></i><span th:text="${error}"></span></div>
+</div>
+
+</body>
+</html>

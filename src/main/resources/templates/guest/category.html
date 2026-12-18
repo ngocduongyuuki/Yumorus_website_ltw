@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav('categories')}"></nav>
+
+<main class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-2">
+            <li class="breadcrumb-item"><a th:href="@{/home}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/categories}">Danh mục</a></li>
+            <li th:if="${current}" class="breadcrumb-item active" th:text="${current.name}">Danh mục</li>
+        </ol>
+    </nav>
+
+    <h1 class="sf-page-title mb-3" th:text="${current != null} ? ${current.name} : 'Tất cả danh mục'">Danh mục</h1>
+
+    <!-- Chon danh muc -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a th:href="@{/categories(tab=${tab.name()})}" class="brand-filter-pill"
+           th:classappend="${current == null} ? 'active'">Tất cả</a>
+        <a th:each="c : ${categories}" th:href="@{/categories/{id}(id=${c.id},tab=${tab.name()})}"
+           class="brand-filter-pill" th:classappend="${current != null and current.id == c.id} ? 'active'"
+           th:text="${c.name}">Danh mục</a>
+    </div>
+
+    <!-- Tab Top 20 -->
+    <ul class="nav sf-tabs mb-3 flex-nowrap overflow-auto" role="tablist">
+        <li class="nav-item" th:each="t : ${tabs}">
+            <a class="nav-link" th:classappend="${t == tab} ? 'active'"
+               th:href="@{${basePath}(tab=${t.name()})}" th:attr="aria-current=${t == tab} ? 'page' : null">
+                <i class="me-1"
+                   th:classappend="${t.name() == 'NEWEST'} ? 'fas fa-bolt' : (${t.name() == 'BEST_SELLING'} ? 'fas fa-fire' : (${t.name() == 'TOP_RATED'} ? 'fas fa-star' : 'fas fa-heart'))"></i>
+                <span th:text="${t.name() == 'NEWEST'} ? 'Mới nhất' : (${t.name() == 'BEST_SELLING'} ? 'Bán chạy' : (${t.name() == 'TOP_RATED'} ? 'Đánh giá cao' : 'Yêu thích'))">Tab</span>
+            </a>
+        </li>
+    </ul>
+
+    <p class="text-muted small mb-3">
+        <span th:text="'Top ' + ${topLimit} + ' sản phẩm ' + ${#strings.toLowerCase(tab.label)}"></span>
+        <span th:if="${products.totalElements > 0}"
+              th:text="'· Hiển thị ' + ${products.number * products.size + 1} + '–' + ${products.number * products.size + products.numberOfElements} + ' / ' + ${products.totalElements}"></span>
+    </p>
+
+    <div th:if="${products.empty}"
+         th:replace="~{fragments/storefront :: empty('Danh mục này chưa có sản phẩm.')}"></div>
+
+    <div th:unless="${products.empty}" class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-5">
+        <div class="col" th:each="p, st : ${products.content}">
+            <div class="position-relative h-100">
+                <span class="sf-rank" th:text="${products.number * products.size + st.count}">1</span>
+                <div th:replace="~{fragments/storefront :: productCard(${p})}"></div>
+            </div>
+        </div>
+    </div>
+
+    <nav th:replace="~{fragments/storefront :: pagination(${products}, ${baseUrl})}"></nav>
+
+    <div class="text-center mt-4">
+        <a th:href="${current != null} ? @{/products(category=${current.id})} : @{/products}" class="btn btn-outline-dark rounded-pill px-4">
+            Xem toàn bộ &amp; lọc nâng cao <i class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>

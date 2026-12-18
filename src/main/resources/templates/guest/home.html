@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav('home')}"></nav>
+
+<!-- HERO + tim kiem nhanh -->
+<section class="hero-luxury sf-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="hero-tagline">Wear The Mystery</span>
+                <h1>Nước hoa <span>chính hãng</span><br />từ những shop uy tín</h1>
+                <p class="hero-desc">Hơn trăm mùi hương Dior, Chanel, Creed, Tom Ford, Kilian… được hàng nghìn khách hàng tin chọn. Bảo hành đến giọt cuối cùng.</p>
+                <form th:action="@{/products}" method="get" class="sf-hero-search" novalidate>
+                    <div class="input-group input-group-lg">
+                        <select name="category" class="form-select sf-hero-select" aria-label="Danh mục">
+                            <option value="">Tất cả danh mục</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Danh mục</option>
+                        </select>
+                        <input type="search" name="search" class="form-control" maxlength="100"
+                               placeholder="Tìm Sauvage, Santal 33, Baccarat…" aria-label="Từ khóa" />
+                        <button class="btn btn-gold" type="submit"><i class="fas fa-search me-1"></i><span class="d-none d-sm-inline">Tìm</span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Cam ket -->
+<section class="trust-badges-bar">
+    <div class="container">
+        <div class="row g-2">
+            <div class="col-6 col-md-3"><div class="trust-card"><div class="trust-icon-box"><i class="fas fa-certificate"></i></div>
+                <div><div class="trust-title">100% chính hãng</div><p class="trust-desc">Hoàn tiền gấp đôi nếu phát hiện hàng giả</p></div></div></div>
+            <div class="col-6 col-md-3"><div class="trust-card"><div class="trust-icon-box"><i class="fas fa-truck-fast"></i></div>
+                <div><div class="trust-title">Giao hàng toàn quốc</div><p class="trust-desc">Nhiều đơn vị vận chuyển, hỏa tốc 2H</p></div></div></div>
+            <div class="col-6 col-md-3"><div class="trust-card"><div class="trust-icon-box"><i class="fas fa-credit-card"></i></div>
+                <div><div class="trust-title">Thanh toán linh hoạt</div><p class="trust-desc">COD hoặc VNPAY an toàn</p></div></div></div>
+            <div class="col-6 col-md-3"><div class="trust-card"><div class="trust-icon-box"><i class="fas fa-rotate-left"></i></div>
+                <div><div class="trust-title">Đổi trả dễ dàng</div><p class="trust-desc">Hỗ trợ trả hàng - hoàn tiền</p></div></div></div>
+        </div>
+    </div>
+</section>
+
+<main class="container py-5">
+    <!-- Danh muc -->
+    <section th:if="${!#lists.isEmpty(categoryTiles)}" class="mb-5">
+        <div class="sf-section-head">
+            <h2 class="sf-section-title">Danh mục nổi bật</h2>
+            <a th:href="@{/products}" class="sf-see-all">Xem tất cả <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-6">
+            <div class="col" th:each="c : ${categoryTiles}">
+                <a th:href="@{/products(category=${c.id})}" class="category-card sf-category-card">
+                    <img th:src="@{${c.imageUrl}}" th:alt="${c.name}" loading="lazy"
+                         onerror="this.onerror=null;this.src='/images/yumorus-logo-transparent.png';" />
+                    <div class="category-overlay">
+                        <h4 th:text="${c.name}">Danh mục</h4>
+                        <p th:text="${c.productCount} + ' sản phẩm'">0 sản phẩm</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thuong hieu -->
+    <section class="mb-5">
+        <div class="sf-section-head">
+            <h2 class="sf-section-title">Thương hiệu</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:each="b : ${brands}" th:href="@{/products(brand=${b})}" class="brand-link-pill" th:text="${b}">Dior</a>
+        </div>
+    </section>
+
+    <!-- San pham ban chay (da ban > 10) -->
+    <section id="best-sellers">
+        <div class="sf-section-head">
+            <div>
+                <h2 class="sf-section-title"><i class="fas fa-fire text-danger me-2"></i>Bán chạy nhất</h2>
+                <p class="text-muted small mb-0">Các sản phẩm đã bán trên 10 của các shop, xếp theo số lượng bán từ cao đến thấp</p>
+            </div>
+            <a th:href="@{/products(sort='BEST_SELLING')}" class="sf-see-all">Xem tất cả <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <div th:if="${bestSellers.empty}"
+             th:replace="~{fragments/storefront :: empty('Chưa có sản phẩm nào bán được trên 10 sản phẩm.')}"></div>
+
+        <div th:unless="${bestSellers.empty}" id="bestSellerGrid"
+             class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-4">
+            <div class="col" th:each="p : ${bestSellers.content}">
+                <div th:replace="~{fragments/storefront :: productCard(${p})}"></div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4" th:if="${bestSellers.hasNext()}">
+            <button type="button" id="loadMoreBest" class="btn btn-outline-gold rounded-pill px-5"
+                    th:attr="data-url=@{/home/best-sellers},data-next-page=1">
+                <span class="sf-btn-label">Xem thêm sản phẩm</span>
+                <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+            </button>
+        </div>
+    </section>
+</main>
+
+<!-- Fragment tra ve khi lazy loading -->
+<th:block th:fragment="bestSellerItems">
+    <div class="col" th:each="p : ${items}" th:attr="data-has-next=${hasNext}">
+        <div th:replace="~{fragments/storefront :: productCard(${p})}"></div>
+    </div>
+</th:block>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>

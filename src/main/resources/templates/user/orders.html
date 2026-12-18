@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav('orders')}"></nav>
+
+<main class="container py-4">
+    <h1 class="sf-page-title mb-3"><i class="fas fa-receipt me-2"></i>Đơn mua</h1>
+    <div th:replace="~{fragments/storefront :: alerts}"></div>
+
+    <!-- 6 trang thai + Tat ca -->
+    <ul class="nav sf-tabs flex-nowrap overflow-auto mb-3 bg-white rounded-top">
+        <li class="nav-item" th:each="t : ${tabs}">
+            <a class="nav-link" th:classappend="${t == tab} ? 'active'" th:href="@{/myorders(tab=${t.name()})}">
+                <span th:text="${t.label}">Tab</span>
+                <span class="badge rounded-pill ms-1" th:classappend="${t == tab} ? 'bg-dark' : 'bg-light text-dark border'"
+                      th:text="${counts.get(t)}">0</span>
+            </a>
+        </li>
+    </ul>
+
+    <div th:if="${orders.empty}" class="sf-empty text-center py-5 bg-white rounded">
+        <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+        <p class="text-muted mb-3">Chưa có đơn hàng nào ở mục này.</p>
+        <a th:href="@{/home}" class="btn btn-gold rounded-pill px-4">Mua sắm ngay</a>
+    </div>
+
+    <section class="sf-panel p-0 mb-3" th:each="v : ${orders.content}" th:with="o=${v.order()}">
+        <header class="d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom sf-cart-shop-head">
+            <i class="fas fa-store text-warning"></i>
+            <a th:href="@{/shops/{id}(id=${o.shop.id})}" class="fw-bold text-dark" th:text="${o.shop.name}">Shop</a>
+            <small class="text-muted" th:text="'· Đơn #' + ${o.id} + ' · ' + ${#temporals.format(o.dateOrdered, 'dd/MM/yyyy HH:mm')}"></small>
+            <span class="ms-auto badge sf-status" th:classappend="'sf-status-' + ${o.orderStatus.name()}"
+                  th:text="${v.statusLabel}">Trạng thái</span>
+        </header>
+        <a th:href="@{/myorders/{id}(id=${o.id})}" class="d-block text-reset text-decoration-none">
+            <div class="px-3 py-2 d-flex gap-3 align-items-center sf-cart-line" th:each="d, st : ${o.orderDetails}" th:if="${st.index < 3}">
+                <img th:src="${d.product.imageLocation != null} ? @{${d.product.imageLocation}} : @{/images/yumorus-logo-transparent.png}"
+                     th:alt="${d.product.name}" class="sf-cart-img" style="width:60px;height:60px"
+                     onerror="this.onerror=null;this.src='/images/yumorus-logo-transparent.png';" />
+                <div class="flex-grow-1 min-w-0">
+                    <div class="text-truncate" th:text="${d.product.name}">Tên</div>
+                    <small class="text-muted" th:text="'x' + ${d.quantity}"></small>
+                </div>
+                <span th:text="${#numbers.formatDecimal(d.unitPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0</span>
+            </div>
+            <div class="px-3 pb-2 small text-muted" th:if="${#lists.size(o.orderDetails) > 3}"
+                 th:text="'+ ' + (${#lists.size(o.orderDetails)} - 3) + ' sản phẩm khác'"></div>
+        </a>
+        <footer class="px-3 py-2 border-top d-flex flex-wrap align-items-center gap-2">
+            <small class="text-muted" th:text="${v.paymentText}"></small>
+            <span class="ms-auto">Thành tiền: <strong class="text-danger fs-5"
+                  th:text="${#numbers.formatDecimal(o.totalCost, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0</strong></span>
+            <div class="w-100 d-flex flex-wrap gap-2 justify-content-end">
+                <form th:if="${v.awaitingPayment}" th:action="@{/myorders/{id}/repay(id=${o.id})}" method="post">
+                    <button class="btn btn-sm btn-gold" type="submit"><i class="fas fa-credit-card me-1"></i>Thanh toán lại</button>
+                </form>
+                <a th:if="${awaitingReview.contains(o.id)}"
+                   th:href="@{/myorders/{id}(id=${o.id})} + '#review'" class="btn btn-sm btn-outline-warning">
+                    <i class="fas fa-star me-1"></i>Đánh giá</a>
+                <span th:if="${o.orderStatus.name() == 'DELIVERED' and v.returnRequest() == null and !awaitingReview.contains(o.id)}"
+                      class="btn btn-sm btn-light disabled text-success border-0">
+                    <i class="fas fa-check me-1"></i>Đã đánh giá</span>
+                <a th:href="@{/myorders/{id}(id=${o.id})}" class="btn btn-sm btn-outline-dark">Xem chi tiết</a>
+            </div>
+        </footer>
+    </section>
+
+    <nav th:replace="~{fragments/storefront :: pagination(${orders}, ${baseUrl})}"></nav>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>
