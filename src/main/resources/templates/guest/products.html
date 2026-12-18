@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav(${filter.onSale} ? 'sale' : 'products')}"></nav>
+
+<main class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-2">
+            <li class="breadcrumb-item"><a th:href="@{/home}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/products}">Sản phẩm</a></li>
+            <li th:if="${activeCategory}" class="breadcrumb-item active" th:text="${activeCategory.name}">Danh mục</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+            <h1 class="sf-page-title mb-1">
+                <th:block th:if="${filter.searchTrimmed}">Kết quả cho “<span th:text="${filter.searchTrimmed}">x</span>”</th:block>
+                <th:block th:unless="${filter.searchTrimmed}" th:text="${activeCategory != null} ? ${activeCategory.name} : 'Tất cả sản phẩm'">Tất cả sản phẩm</th:block>
+            </h1>
+            <small class="text-muted" th:text="'Tìm thấy ' + ${products.totalElements} + ' sản phẩm'">0 sản phẩm</small>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <button class="btn btn-outline-dark btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterPanel">
+                <i class="fas fa-sliders me-1"></i>Bộ lọc
+            </button>
+            <label for="sortSelect" class="small text-muted d-none d-sm-inline">Sắp xếp:</label>
+            <select id="sortSelect" name="sort" form="filterForm" class="form-select form-select-sm sf-sort" aria-label="Sắp xếp">
+                <option th:each="s : ${sorts}" th:value="${s.name()}" th:text="${s.label}"
+                        th:selected="${s == filter.sort}">Mới nhất</option>
+            </select>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/storefront :: alerts}"></div>
+    <div th:if="${filterErrors}" class="alert alert-warning py-2 small">
+        <div th:each="m : ${filterErrors}"><i class="fas fa-triangle-exclamation me-1"></i><span th:text="${m}"></span></div>
+    </div>
+
+    <div class="row g-4">
+        <!-- BO LOC (offcanvas tren mobile, sidebar tren desktop) -->
+        <aside class="col-lg-3">
+            <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filterPanel" aria-labelledby="filterPanelLabel">
+                <div class="offcanvas-header border-bottom">
+                    <h5 class="offcanvas-title" id="filterPanelLabel">Bộ lọc</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filterPanel" aria-label="Đóng"></button>
+                </div>
+                <div class="offcanvas-body d-block">
+                    <form id="filterForm" th:action="@{/products}" method="get" class="sf-filter w-100" novalidate>
+                        <div class="sf-filter-group">
+                            <label class="sf-filter-label" for="fSearch">Từ khóa</label>
+                            <input id="fSearch" type="search" name="search" th:value="${filter.search}" maxlength="100"
+                                   class="form-control form-control-sm" placeholder="Tên sản phẩm, shop…" />
+                        </div>
+
+                        <div class="sf-filter-group">
+                            <label class="sf-filter-label" for="fCategory">Danh mục</label>
+                            <select id="fCategory" name="category" class="form-select form-select-sm">
+                                <option value="">Tất cả</option>
+                                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                                        th:selected="${c.id == filter.category}">Danh mục</option>
+                            </select>
+                        </div>
+
+                        <div class="sf-filter-group">
+                            <label class="sf-filter-label" for="fBrand">Thương hiệu</label>
+                            <select id="fBrand" name="brand" class="form-select form-select-sm">
+                                <option value="">Tất cả</option>
+                                <option th:each="b : ${brands}" th:value="${b}" th:text="${b}"
+                                        th:selected="${b == filter.brand}">Dior</option>
+                            </select>
+                        </div>
+
+                        <div class="sf-filter-group">
+                            <span class="sf-filter-label">Khoảng giá (đ)</span>
+                            <div class="d-flex gap-2 align-items-center">
+                                <input type="number" name="minPrice" min="0" step="10000" class="form-control form-control-sm"
+                                       placeholder="Từ" th:value="${filter.minPrice}" aria-label="Giá từ" />
+                                <span class="text-muted">–</span>
+                                <input type="number" name="maxPrice" min="0" step="10000" class="form-control form-control-sm"
+                                       placeholder="Đến" th:value="${filter.maxPrice}" aria-label="Giá đến" />
+                            </div>
+                            <div class="invalid-feedback d-block small" id="priceError"></div>
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <button type="button" class="btn btn-light btn-sm sf-chip" data-min="" data-max="1000000">Dưới 1 triệu</button>
+                                <button type="button" class="btn btn-light btn-sm sf-chip" data-min="1000000" data-max="3000000">1 – 3 triệu</button>
+                                <button type="button" class="btn btn-light btn-sm sf-chip" data-min="3000000" data-max="6000000">3 – 6 triệu</button>
+                                <button type="button" class="btn btn-light btn-sm sf-chip" data-min="6000000" data-max="">Trên 6 triệu</button>
+                            </div>
+                        </div>
+
+                        <div class="sf-filter-group">
+                            <span class="sf-filter-label">Đánh giá</span>
+                            <div class="form-check" th:each="r : ${ {5,4,3} }">
+                                <input class="form-check-input" type="radio" name="rating" th:id="'rate' + ${r}" th:value="${r}"
+                                       th:checked="${filter.rating == r}" />
+                                <label class="form-check-label small" th:for="'rate' + ${r}">
+                                    <span class="text-warning"><i th:each="i : ${#numbers.sequence(1, 5)}" th:class="${i <= r} ? 'fas fa-star' : 'far fa-star'"></i></span>
+                                    <span th:if="${r < 5}"> trở lên</span>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="rating" id="rateAll" value="" th:checked="${filter.rating == null}" />
+                                <label class="form-check-label small" for="rateAll">Tất cả</label>
+                            </div>
+                        </div>
+
+                        <div class="sf-filter-group">
+                            <span class="sf-filter-label">Khác</span>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="fStock" name="inStock" value="true" th:checked="${filter.inStock}" />
+                                <label class="form-check-label small" for="fStock">Chỉ hàng còn sẵn</label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="fSale" name="onSale" value="true" th:checked="${filter.onSale}" />
+                                <label class="form-check-label small" for="fSale">Đang giảm giá</label>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="shop" th:value="${filter.shop}" th:if="${filter.shop != null}" />
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-dark"><i class="fas fa-filter me-1"></i>Áp dụng</button>
+                            <a th:href="@{/products}" class="btn btn-outline-secondary btn-sm">Xóa bộ lọc</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- KET QUA -->
+        <section class="col-lg-9">
+            <div th:if="${products.empty}"
+                 th:replace="~{fragments/storefront :: empty('Không tìm thấy sản phẩm phù hợp. Hãy thử bỏ bớt tiêu chí lọc.')}"></div>
+
+            <div th:unless="${products.empty}" class="row g-3 row-cols-2 row-cols-md-3 row-cols-xl-4">
+                <div class="col" th:each="p : ${products.content}">
+                    <div th:replace="~{fragments/storefront :: productCard(${p})}"></div>
+                </div>
+            </div>
+
+            <nav th:replace="~{fragments/storefront :: pagination(${products}, ${baseUrl})}"></nav>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>

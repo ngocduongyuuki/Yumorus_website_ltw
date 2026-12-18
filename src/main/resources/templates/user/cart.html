@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav('cart')}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h1 class="sf-page-title mb-1"><i class="fas fa-bag-shopping me-2"></i>Giỏ hàng</h1>
+            <small class="text-muted" th:unless="${cart.empty}"
+                   th:text="${cart.lineCount} + ' sản phẩm từ ' + ${#lists.size(cart.groups)} + ' shop'">0 sản phẩm</small>
+        </div>
+        <div class="d-flex gap-2" th:unless="${cart.empty}">
+            <form th:action="@{/cart/remove-unavailable}" method="post" th:if="${cart.hasProblems}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    <i class="fas fa-broom me-1"></i>Xóa sản phẩm hết hàng</button>
+            </form>
+            <form th:action="@{/cart/clear}" method="post">
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill"
+                        onclick="return confirm('Xóa toàn bộ sản phẩm trong giỏ hàng?');">
+                    <i class="fas fa-trash-can me-1"></i>Xóa tất cả</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/storefront :: alerts}"></div>
+
+    <div th:if="${cart.empty}" class="sf-empty text-center py-5">
+        <i class="fas fa-cart-shopping fa-3x text-muted mb-3"></i>
+        <p class="text-muted mb-3">Giỏ hàng của bạn đang trống.</p>
+        <a th:href="@{/home}" class="btn btn-gold rounded-pill px-4">Tiếp tục mua sắm</a>
+    </div>
+
+    <div class="row g-4" th:unless="${cart.empty}">
+        <div class="col-lg-8">
+            <!-- Chon tat ca -->
+            <div class="sf-panel py-2 px-3 mb-3 d-flex align-items-center gap-2">
+                <input class="form-check-input mt-0" type="checkbox" id="cartSelectAll" checked />
+                <label class="form-check-label fw-semibold" for="cartSelectAll">Chọn tất cả sản phẩm còn hàng</label>
+            </div>
+
+            <!-- Nhom theo shop -->
+            <section class="sf-panel p-0 mb-3 sf-cart-shop" th:each="g : ${cart.groups}" th:attr="data-shop-id=${g.shopId}">
+                <header class="sf-cart-shop-head d-flex align-items-center gap-2 px-3 py-2">
+                    <input class="form-check-input mt-0 sf-shop-check" type="checkbox" checked
+                           th:id="'shop-' + ${g.shopId}" aria-label="Chọn cả shop" />
+                    <i class="fas fa-store text-warning"></i>
+                    <a th:href="@{/shops/{id}(id=${g.shopId})}" class="fw-bold text-dark text-truncate" th:text="${g.shopName}">Shop</a>
+                    <span class="badge bg-light text-dark border ms-1" th:text="${#lists.size(g.lines)} + ' SP'">1 SP</span>
+                    <form th:action="@{/cart/shops/{id}/remove(id=${g.shopId})}" method="post" class="ms-auto">
+                        <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0"
+                                th:attr="data-confirm='Xóa tất cả sản phẩm của shop ' + ${g.shopName} + '?'">
+                            Xóa shop</button>
+                    </form>
+                </header>
+
+                <div class="sf-cart-line px-3 py-3" th:each="l : ${g.lines}"
+                     th:classappend="${!l.checkoutable} ? 'sf-cart-line-disabled'">
+                    <div class="d-flex gap-3">
+                        <input class="form-check-input mt-4 sf-line-check" type="checkbox" name="items" form="checkoutForm"
+                               th:value="${l.itemId}" th:checked="${l.checkoutable}" th:disabled="${!l.checkoutable}"
+                               th:attr="data-total=${l.lineTotal},data-qty=${l.quantity},aria-label='Chọn ' + ${l.name}" />
+                        <a th:href="@{/products/{id}(id=${l.productId})}" class="flex-shrink-0">
+                            <img th:src="@{${l.imageUrl}}" th:alt="${l.name}" class="sf-cart-img"
+                                 onerror="this.onerror=null;this.src='/images/yumorus-logo-transparent.png';" />
+                        </a>
+                        <div class="flex-grow-1 min-w-0">
+                            <a th:href="@{/products/{id}(id=${l.productId})}" class="fw-semibold text-dark d-block text-truncate"
+                               th:text="${l.name}">Tên</a>
+                            <div class="small mt-1">
+                                <span class="fw-bold text-danger" th:text="${#numbers.formatDecimal(l.unitPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                                <span th:if="${l.onSale}" class="text-muted text-decoration-line-through ms-1"
+                                      th:text="${#numbers.formatDecimal(l.originalPrice, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></span>
+                                <span th:if="${l.onSale}" class="badge bg-danger-subtle text-danger ms-1" th:text="'-' + ${l.discount} + '%'"></span>
+                            </div>
+                            <div th:if="${l.warning}" class="small mt-1"
+                                 th:classappend="${l.checkoutable} ? 'text-warning' : 'text-danger fw-semibold'">
+                                <i class="fas fa-triangle-exclamation me-1"></i><span th:text="${l.warning}"></span>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
+                                <form th:action="@{/cart/items/{id}/update(id=${l.itemId})}" method="post"
+                                      class="sf-qty-form" th:if="${l.available}" novalidate>
+                                    <div class="input-group input-group-sm sf-qty">
+                                        <button class="btn btn-outline-secondary" type="button" data-qty-step="-1" aria-label="Giảm">−</button>
+                                        <input type="number" name="quantity" class="form-control text-center" min="1" step="1"
+                                               th:value="${l.quantity}" th:attr="max=${l.maxQuantity},data-original=${l.quantity}"
+                                               aria-label="Số lượng" required />
+                                        <button class="btn btn-outline-secondary" type="button" data-qty-step="1" aria-label="Tăng">+</button>
+                                    </div>
+                                    <div class="invalid-feedback d-block small sf-qty-error"></div>
+                                </form>
+                                <span th:unless="${l.available}" class="small text-muted" th:text="'Số lượng: ' + ${l.quantity}"></span>
+                                <small class="text-muted" th:if="${l.available}" th:text="'Còn ' + ${l.stock} + ' trong kho'"></small>
+                                <span class="ms-auto fw-bold" th:text="${#numbers.formatDecimal(l.lineTotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                                <form th:action="@{/cart/items/{id}/remove(id=${l.itemId})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-light text-danger" title="Xóa"
+                                            onclick="return confirm('Xóa sản phẩm này khỏi giỏ hàng?');">
+                                        <i class="fas fa-trash-can"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="px-3 py-2 border-top small d-flex justify-content-between bg-light-subtle">
+                    <span class="text-muted">Tạm tính của shop (sản phẩm còn hàng)</span>
+                    <strong th:text="${#numbers.formatDecimal(g.subtotal, 0, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
+                </footer>
+            </section>
+        </div>
+
+        <!-- Tong tien -->
+        <div class="col-lg-4">
+            <aside class="sf-panel sf-cart-summary">
+                <h2 class="sf-panel-title">Tóm tắt đơn hàng</h2>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Sản phẩm đã chọn</span><span id="cartSelectedQty">0</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Phí vận chuyển</span><span>Tính ở bước thanh toán</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-3">
+                    <span class="text-muted">Mã giảm giá</span><span>Áp dụng ở bước thanh toán</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <span class="fw-semibold">Tạm tính</span>
+                    <span class="sf-price-now fs-4" id="cartSelectedTotal">0 ₫</span>
+                </div>
+                <form th:action="@{/checkout}" method="get" id="checkoutForm">
+                    <button type="submit" class="btn btn-gold w-100 py-2" id="checkoutBtn">
+                        <i class="fas fa-lock me-1"></i>Mua hàng</button>
+                </form>
+                <div class="invalid-feedback d-block small mt-2" id="checkoutError"></div>
+                <p class="small text-muted mt-3 mb-0"><i class="fas fa-circle-info me-1"></i>
+                    Mỗi shop sẽ tạo một đơn hàng riêng khi thanh toán.</p>
+                <a th:href="@{/home}" class="btn btn-link w-100 mt-1 text-decoration-none">← Tiếp tục mua sắm</a>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+/* ==========================================================================
+   YUMORUS - Phan he Guest + User (Mua sam, Thanh toan, Danh gia)
+   Bo sung cho site.css (khong ghi de class goc), tien to .sf-
+   ========================================================================== */
+
+/* Thanh dieu huong phu */
+.sf-subnav { position: relative; z-index: 5; }
+.sf-subnav .container { white-space: nowrap; scrollbar-width: none; }
+.sf-subnav .container::-webkit-scrollbar { display: none; }
+.sf-subnav-link {
+    display: inline-flex; align-items: center;
+    padding: 12px 14px; font-size: .88rem; font-weight: 600;
+    color: var(--yumorus-text-main); border-bottom: 2px solid transparent;
+}
+.sf-subnav-link:hover { color: var(--yumorus-gold-dark); }
+.sf-subnav-link.active { color: var(--yumorus-dark); font-weight: 800; border-bottom: 3px solid var(--yumorus-gold); background: #FDF8EE; }
+.sf-subnav-badge {
+    font-size: .68rem; min-width: 18px; padding: 2px 6px; border-radius: 10px;
+    background: var(--yumorus-gold); color: #1a150a; margin-left: 4px;
+}
+
+/* Hero trang chu */
+.sf-hero { padding: 70px 0; }
+.sf-hero-search { max-width: 640px; }
+.sf-hero-search .form-control, .sf-hero-search .form-select { border: none; font-size: .95rem; }
+.sf-hero-select { max-width: 190px; background-color: #F8F7F4; }
+.sf-hero-search .btn-gold { border-radius: 0 6px 6px 0; }
+
+/* Tieu de section */
+.sf-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.sf-section-title { font-size: 1.55rem; font-weight: 700; margin: 0; }
+.sf-see-all { font-size: .85rem; font-weight: 600; color: var(--yumorus-gold-dark); white-space: nowrap; }
+.sf-page-title { font-size: 1.6rem; font-weight: 700; }
+.sf-category-card { height: 170px; }
+
+/* The san pham */
+.sf-card .product-name { color: var(--yumorus-text-main); }
+.sf-card .product-name:hover { color: var(--yumorus-gold-dark); }
+.sf-card .brand-sub:hover { color: var(--yumorus-gold); }
+.sf-badge-stock { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.sf-card .rating-stars small { font-size: .72rem; }
+
+/* Bo loc */
+.sf-filter-group { padding: 14px 0; border-bottom: 1px solid var(--yumorus-border); }
+.sf-filter-group:first-child { padding-top: 0; }
+.sf-filter-label { display: block; font-size: .78rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--yumorus-text-muted); margin-bottom: 8px; }
+.sf-filter .form-check-input:checked { background-color: var(--yumorus-dark); border-color: var(--yumorus-dark); }
+.sf-chip { font-size: .74rem; border: 1px solid var(--yumorus-border); border-radius: 20px; padding: 3px 10px; }
+.sf-chip:hover { border-color: var(--yumorus-gold); background: #FDF8EE; }
+.sf-chip.active { border-color: var(--yumorus-gold); background: var(--yumorus-gold); color: #fff; }
+.sf-filter .d-grid { padding-top: 14px; }
+.sf-sort { width: auto; min-width: 170px; }
+@media (min-width: 992px) {
+    .sf-filter { position: sticky; top: 110px; background: #fff; border: 1px solid var(--yumorus-border);
+        border-radius: 10px; padding: 16px; }
+}
+
+/* Phan trang */
+.sf-pagination .page-link { color: var(--yumorus-text-main); border-color: var(--yumorus-border); min-width: 38px; text-align: center; }
+.sf-pagination .page-item.active .page-link { background: var(--yumorus-dark); border-color: var(--yumorus-dark); color: var(--yumorus-gold-light); }
+
+/* Rong */
+.sf-empty { color: var(--yumorus-text-muted); border: 1px dashed var(--yumorus-border); border-radius: 12px; background: #fff; }
+.sf-empty i { color: var(--yumorus-gold); }
+
+@media (max-width: 767px) {
+    .sf-hero { padding: 40px 0; }
+    .sf-hero-select { display: none; }
+    .sf-section-title { font-size: 1.2rem !important; }
+    .sf-category-card { height: 120px; }
+    .sf-sort { min-width: 140px; }
+}
+
+/* ---------------- Module 2: danh muc, chi tiet, yeu thich, da xem ---------------- */
+.sf-tabs { border-bottom: 1px solid var(--yumorus-border); gap: 4px; }
+.sf-tabs .nav-link { color: var(--yumorus-text-muted); font-weight: 600; border-bottom: 2px solid transparent; white-space: nowrap; }
+.sf-tabs .nav-link:hover { color: var(--yumorus-gold-dark); }
+.sf-tabs .nav-link.active { color: var(--yumorus-dark); font-weight: 800; border-bottom: 3px solid var(--yumorus-gold); background: #FDF8EE; border-radius: 6px 6px 0 0; }
+.sf-tabs .nav-link.active .badge { background: var(--yumorus-gold) !important; color: #fff !important; }
+.sf-rank { position: absolute; top: -8px; left: -8px; z-index: 6; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--yumorus-dark); color: var(--yumorus-gold-light); font-weight: 700; font-size: .8rem;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+
+.sf-detail-img { position: relative; background: #fff; border: 1px solid var(--yumorus-border); border-radius: 12px;
+    aspect-ratio: 1 / 1; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.sf-detail-img img { width: 100%; height: 100%; object-fit: cover; }
+.sf-detail-badge { position: absolute; top: 14px; left: 14px; z-index: 2; font-size: .85rem; }
+.sf-detail-shop { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--yumorus-gold-dark); }
+.sf-detail-title { font-size: 1.75rem; font-weight: 700; margin: 6px 0 10px; line-height: 1.3; }
+.sf-price-box { background: #FBF8F1; border-radius: 10px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+.sf-price-now { font-size: 1.9rem; font-weight: 800; color: #B42318; }
+.sf-price-old { color: #8E8D8A; text-decoration: line-through; }
+.sf-detail-meta dt { color: var(--yumorus-text-muted); font-weight: 500; }
+.sf-qty { width: 140px; }
+.sf-qty input::-webkit-outer-spin-button, .sf-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sf-like-btn.active { background: #dc3545; color: #fff; }
+.sf-shop-box { border: 1px solid var(--yumorus-border); border-radius: 10px; padding: 12px 14px; background: #fff; }
+.sf-shop-box img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--yumorus-gold); background: #222; }
+.min-w-0 { min-width: 0; }
+
+.sf-panel { background: #fff; border: 1px solid var(--yumorus-border); border-radius: 12px; padding: 20px; }
+.sf-panel-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
+.sf-desc { white-space: pre-line; line-height: 1.8; }
+.sf-rating-big { font-size: 2.6rem; font-weight: 800; color: var(--yumorus-gold-dark); line-height: 1; }
+.sf-review { border-top: 1px solid var(--yumorus-border); padding: 14px 0; }
+.sf-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--yumorus-dark); color: var(--yumorus-gold-light);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+.sf-review-text { white-space: pre-line; }
+.sf-review-media { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 1px solid var(--yumorus-border); background: #000; }
+.sf-mini-item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--yumorus-border); color: inherit; }
+.sf-mini-item img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.sf-remove-form { position: absolute; top: 8px; right: 8px; z-index: 6; }
+
+@media (max-width: 767px) {
+    .sf-detail-title { font-size: 1.3rem !important; }
+    .sf-price-now { font-size: 1.5rem; }
+    .sf-panel { padding: 14px; }
+}
+
+/* ---------------- Header cua layout chung: chi chinh hien thi tren cac trang storefront ---------------- */
+.main-header .btn { white-space: nowrap; }
+.main-header .dropdown-toggle span { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+@media (min-width: 768px) {
+    .main-header .row > .col-md-5 { flex: 1 1 0; width: auto; min-width: 0; }
+    .main-header .row > .col-md-3 { flex: 0 0 auto; width: auto; }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+    .main-header .btn-gold { padding: 8px 14px !important; }
+}
+
+/* ---------------- Module 3: Gio hang ---------------- */
+.sf-cart-shop { overflow: hidden; }
+.sf-cart-shop-head { background: #FBF8F1; border-bottom: 1px solid var(--yumorus-border); }
+.sf-cart-line + .sf-cart-line { border-top: 1px dashed var(--yumorus-border); }
+.sf-cart-line-disabled { background: #f7f7f7; }
+.sf-cart-line-disabled .sf-cart-img { filter: grayscale(1); opacity: .6; }
+.sf-cart-img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid var(--yumorus-border); }
+.sf-cart-summary { position: sticky; top: 110px; }
+.sf-qty-form .sf-qty { width: 120px; }
+@media (max-width: 575px) {
+    .sf-cart-img { width: 64px; height: 64px; }
+}
+
+/* ---------------- Module 4: Thanh toan ---------------- */
+.sf-option-list { display: grid; gap: 8px; }
+.sf-option { display: flex; align-items: center; gap: 12px; border: 1px solid var(--yumorus-border); border-radius: 10px;
+    padding: 10px 14px; cursor: pointer; transition: border-color .15s, background .15s; margin: 0; }
+.sf-option:hover { border-color: var(--yumorus-gold); }
+.sf-option:has(input:checked) { border-color: var(--yumorus-gold); background: #FBF8F1; }
+.sf-option .form-check-input { margin-top: 0; flex-shrink: 0; }
+.sf-voucher-box { max-width: 360px; }
+.sf-voucher-chip { border: 1px dashed #dc3545; color: #dc3545; background: #fff5f5; border-radius: 6px; padding: 2px 8px; }
+.sf-voucher-chip:hover { background: #ffe9e9; }
+
+/* ---------------- Module 5: Don mua, danh gia ---------------- */
+.sf-status { background: #FFF4D6; color: #8A6100; font-weight: 600; }
+.sf-status-CONFIRMED { background: #E3F2FD; color: #0B5394; }
+.sf-status-PICKED_UP, .sf-status-DELIVERING { background: #E8EAF6; color: #3949AB; }
+.sf-status-DELIVERED { background: #E6F4EA; color: #1E7B34; }
+.sf-status-CANCELLED, .sf-status-FAILED { background: #EEE; color: #555; }
+.sf-steps { list-style: none; display: flex; justify-content: space-between; margin: 0; padding: 0; counter-reset: s; }
+.sf-steps li { flex: 1; text-align: center; position: relative; color: #9AA0A6; font-size: .85rem; }
+.sf-steps li i { display: flex; width: 42px; height: 42px; margin: 0 auto 6px; border-radius: 50%; align-items: center;
+    justify-content: center; border: 2px solid #DADCE0; background: #fff; position: relative; z-index: 1; }
+.sf-steps li::before { content: ""; position: absolute; top: 21px; left: -50%; width: 100%; height: 2px; background: #DADCE0; }
+.sf-steps li:first-child::before { display: none; }
+.sf-steps li.done { color: #1E7B34; font-weight: 600; }
+.sf-steps li.done i { border-color: #1E7B34; background: #1E7B34; color: #fff; }
+.sf-steps li.done::before { background: #1E7B34; }
+.sf-stars { display: inline-flex; flex-direction: row-reverse; gap: 4px; }
+.sf-stars input { position: absolute; opacity: 0; pointer-events: none; }
+.sf-stars label { font-size: 2rem; color: #DADCE0; cursor: pointer; transition: color .1s; }
+.sf-stars input:checked ~ label, .sf-stars label:hover, .sf-stars label:hover ~ label { color: #F5A623; }
+.sf-stars input:focus-visible + label { outline: 2px solid var(--yumorus-gold); border-radius: 4px; }
+@media (max-width: 575px) {
+    .sf-steps li span { font-size: .7rem; }
+    .sf-steps li i { width: 34px; height: 34px; }
+    .sf-steps li::before { top: 17px; }
+}

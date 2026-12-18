@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/storefront :: styles}"></th:block>
+<nav th:replace="~{fragments/storefront :: subnav('orders')}"></nav>
+
+<main class="container py-4" style="max-width: 760px">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-2">
+            <li class="breadcrumb-item"><a th:href="@{/myorders}">Đơn mua</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/myorders/{id}(id=${orderId})}" th:text="'Đơn #' + ${orderId}">Đơn</a></li>
+            <li class="breadcrumb-item active">Đánh giá</li>
+        </ol>
+    </nav>
+    <h1 class="sf-page-title mb-3"><i class="fas fa-star text-warning me-2"></i>Đánh giá sản phẩm</h1>
+    <div th:replace="~{fragments/storefront :: alerts}"></div>
+
+    <form class="sf-panel" th:action="@{/reviews}" method="post" enctype="multipart/form-data" id="reviewForm" novalidate
+          th:attr="data-min=${minLength},data-max=${maxLength}">
+        <input type="hidden" name="orderId" th:value="${orderId}" />
+        <input type="hidden" name="productId" th:value="${product.id}" />
+
+        <div class="d-flex gap-3 align-items-center mb-3">
+            <img th:src="${product.imageLocation != null} ? @{${product.imageLocation}} : @{/images/yumorus-logo-transparent.png}"
+                 th:alt="${product.name}" class="sf-cart-img" />
+            <div>
+                <div class="fw-semibold" th:text="${product.name}">Tên</div>
+                <span class="badge bg-success-subtle text-success"><i class="fas fa-circle-check me-1"></i>Đã mua hàng</span>
+            </div>
+        </div>
+
+        <label class="form-label fw-semibold">Chất lượng sản phẩm *</label>
+        <div class="sf-stars mb-1" role="radiogroup" aria-label="Chọn số sao">
+            <th:block th:each="i : ${#numbers.sequence(5, 1, -1)}">
+                <input type="radio" name="rating" th:id="'star' + ${i}" th:value="${i}"
+                       th:checked="${draftRating != null ? draftRating == i : i == 5}" />
+                <label th:for="'star' + ${i}" th:title="${i} + ' sao'"><i class="fas fa-star"></i></label>
+            </th:block>
+        </div>
+        <small class="text-muted d-block mb-3" id="ratingText">Tuyệt vời</small>
+
+        <label for="comment" class="form-label fw-semibold">Nhận xét của bạn * <small class="text-muted fw-normal"
+               th:text="'(tối thiểu ' + ${minLength} + ' ký tự)'"></small></label>
+        <textarea id="comment" name="comment" class="form-control" rows="5" required
+                  th:attr="minlength=${minLength},maxlength=${maxLength}" th:text="${draftComment}"
+                  placeholder="Mùi hương, độ lưu hương, độ tỏa hương, đóng gói, giao hàng... Chia sẻ trải nghiệm thật của bạn nhé!"></textarea>
+        <div class="d-flex justify-content-between small mt-1">
+            <span class="text-danger" id="commentError"></span>
+            <span class="text-muted"><span id="commentCount">0</span>/<span th:text="${maxLength}">2000</span></span>
+        </div>
+
+        <label class="form-label fw-semibold mt-3">Hình ảnh / Video <small class="text-muted fw-normal">(không bắt buộc)</small></label>
+        <input type="file" name="media" class="form-control sf-media-input" multiple th:disabled="${!mediaReady}"
+               accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+               th:attr="data-max-images=${maxImages},data-max-videos=1" />
+        <small class="text-muted d-block" th:text="${mediaReady} ? 'Tối đa ' + ${maxImages} + ' ảnh (JPG/PNG/WEBP/GIF) và 1 video (MP4/WEBM/MOV), mỗi file ≤ 5MB' : 'Chức năng tải ảnh/video chưa được cấu hình'"></small>
+        <div class="sf-media-preview d-flex flex-wrap gap-2 mt-2"></div>
+        <div class="invalid-feedback d-block small sf-form-error"></div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a th:href="@{/myorders/{id}(id=${orderId})}" class="btn btn-light">Hủy</a>
+            <button type="submit" class="btn btn-gold px-4"><span class="spinner-border spinner-border-sm d-none me-1"></span>Gửi đánh giá</button>
+        </div>
+    </form>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/storefront.js}"></script>
+</body>
+</html>
